@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=8">
-  <script src="app.js?v=8" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=9">
+  <script src="app.js?v=9" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,6 +24,7 @@
     <div class="room-stage" aria-label="Explore the room">
       <div class="room-scene">
         <img class="room-art" src="room.svg" alt="" width="1200" height="800">
+        <noscript><img class="room-art" src="room.svg" alt="" width="1200" height="800"></noscript>
         <canvas id="room-canvas" aria-hidden="true"></canvas>
         <a class="room-object object-laptop" href="#/ask" aria-label="Open laptop: ask about Abdelmoniem"><span class="object-number">01</span><span class="object-label">The laptop<span>Ask a question</span></span></a>
         <a class="room-object object-projects" href="#/projects" aria-label="Open project shelf"><span class="object-number">02</span><span class="object-label">The bookshelf<span>Projects &amp; research</span></span></a>

@@ -1,7 +1,7 @@
 import { BACKEND_URL } from "./config.js";
 import { renderBuilt } from "./built.js";
 import { loadGallery } from "./gallery.js?v=2";
-import { mountRoom } from "./room.js?v=8";
+import { mountRoom } from "./room.js?v=9";
 
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
@@ -15,7 +15,8 @@ let sending = false;
 let exchange;
 let lastObject;
 
-mountRoom(document.querySelector("#room-canvas"));
+const roomCanvas = document.querySelector("#room-canvas");
+if (!mountRoom(roomCanvas)) roomCanvas.parentElement.classList.add("room-fallback");
 
 function setText(selector, value) {
   const element = document.querySelector(selector);

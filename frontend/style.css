@@ -47,11 +47,13 @@ p { max-width: 68ch; }
 .room-instruction { position: absolute; top: 7.5rem; right: 0; color: var(--muted); font-size: .72rem; max-width: 24ch; text-align: right; }
 .room-stage { position: absolute; inset: 0; overflow: hidden; }
 .room-scene { position: absolute; width: min(100%, calc(max(556px, 100svh - 144px) * 1.4)); aspect-ratio: 7 / 5; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.room-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.room-art { display: block; width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; visibility: hidden; }
 #room-canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; opacity: 0; }
 #room-canvas[data-interactive="true"] { cursor: pointer; }
 .room-rendered #room-canvas { opacity: 1; }
-.room-rendered .room-art { visibility: hidden; }
+.room-fallback .room-art, noscript .room-art { visibility: visible; }
+.room-scene:not(.room-rendered):not(.room-fallback) > .room-object { visibility: hidden; }
+body[data-focus="room"] .room-stage { overflow: visible; }
 .room-object { position: absolute; z-index: 2; display: flex; align-items: center; gap: .65rem; color: var(--text); text-decoration: none; min-height: 44px; padding: .6rem .9rem .6rem .6rem; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); box-shadow: 0 4px 14px #072a3326; transition: border-color 180ms ease, translate 180ms ease; }
 .object-number { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; font-size: .64rem; color: var(--emphasis); border-right: 1px solid var(--line); padding-right: .5rem; font-variant-numeric: tabular-nums; }
 .object-label { font-size: .78rem; line-height: 1.4; }

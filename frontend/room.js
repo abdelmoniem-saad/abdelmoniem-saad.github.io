@@ -72,7 +72,11 @@ export function mountRoom(canvas) {
           shade += shadowPosition.z - bias > depth ? 0.04 : 0.0;
         }
       }
-      if (vMaterial > 3.5) { color = vec4(uBackdrop * (1.0 - shade * 0.12), 1.0); return; }
+      if (vMaterial > 3.5) {
+        float falloff = 1.0 - smoothstep(4.88, 5.22, length(vPosition.xz));
+        color = vec4(uBackdrop * (1.0 - shade * falloff * 0.12), 1.0);
+        return;
+      }
       vec3 pigment = vColor;
       if (vMaterial > 0.5 && vMaterial < 1.5) {
         float grain = sin(vPosition.x * 68.0 + sin(vPosition.z * 6.0) * 1.7) * 0.014;
@@ -192,6 +196,7 @@ export function mountRoom(canvas) {
     gl.uniform1i(uniforms.uDepth, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, roomVertices.length / 11);
+    canvas.parentElement.classList.add("room-rendered");
     if (progress < 1) frame = requestAnimationFrame(draw);
   }
 
@@ -237,6 +242,7 @@ export function mountRoom(canvas) {
     lost = true;
     cancelAnimationFrame(frame);
     canvas.parentElement.classList.remove("room-rendered");
+    canvas.parentElement.classList.add("room-fallback");
   });
   new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(draw); }).observe(canvas);
   palette.addEventListener("change", () => { if (!frame) frame = requestAnimationFrame(draw); });
@@ -246,6 +252,6 @@ export function mountRoom(canvas) {
     if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
     else focusRoom();
   });
-  canvas.parentElement.classList.add("room-rendered");
   focusRoom();
+  return true;
 }
