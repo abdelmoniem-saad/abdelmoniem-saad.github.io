@@ -1,0 +1,25 @@
+{
+  "name": "personal-room",
+  "main": "backend/worker.js",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": true,
+  "vars": {
+    "APP_ENV": "production",
+    "FRONTEND_ORIGIN": "https://abdelmoniem-saad.github.io",
+    "CLOUDFLARE_WORKERS_PLAN": "free"
+  },
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+  "observability": {
+    "enabled": false
+  }
+}

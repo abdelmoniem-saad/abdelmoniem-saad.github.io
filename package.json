@@ -1,0 +1,12 @@
+{
+  "name": "personal-room",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "python tools/check_style.py"
+  },
+  "devDependencies": {
+    "wrangler": "4.156.0"
+  }
+}

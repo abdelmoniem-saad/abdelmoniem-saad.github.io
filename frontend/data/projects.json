@@ -1,0 +1,130 @@
+[
+  {
+    "file": "slice-discovery",
+    "title": "Finding intersectional unfairness",
+    "category": "Research / UCPH, TRUSTMIND, LNN LAB",
+    "dates": "April to June 2026",
+    "tools": "Slice discovery, synthetic benchmarking, out-of-fold evaluation",
+    "summary": "Reviewed five slice discovery paradigms and designed a benchmark using 200,000 US Census records with injected intersectional bias. Search-based and brute-force methods recovered the injected bias exactly; a generative-model adaptation failed under out-of-fold evaluation."
+  },
+  {
+    "file": "egyptian-football",
+    "title": "Egyptian football management simulation",
+    "category": "Game development",
+    "dates": "March to July 2026",
+    "tools": "Python, Flet, Flutter",
+    "summary": "Building a mobile-first, cross-platform management game centered on the Egyptian league ecosystem. Designed a simulation engine for player statistics, match logic, and league progression, with custom normalization pipelines for inconsistent league datasets. The resume describes this as work in progress."
+  },
+  {
+    "file": "rna-protein-analysis",
+    "title": "From RNA expression to protein structure",
+    "category": "Bioinformatics",
+    "dates": "February to April 2026",
+    "tools": "R, Python, Bash, Galaxy, kallisto, DESeq2, AlphaFold3, MUSCLE",
+    "summary": "Analyzed NUDT2 knockout RNA-seq data and identified histone/chromatin and immune response gene clusters among the most significantly downregulated pathways. Predicted a REXO2 dimer structure with magnesium ion coordination and checked catalytic residue conservation across five species. Identified and corrected a logic bug in an AI-generated FASTQ analysis script."
+  },
+  {
+    "file": "chain-of-thought",
+    "title": "How reliable is a model's reasoning?",
+    "category": "LLM evaluation",
+    "dates": "September to December 2025",
+    "tools": "Python, scikit-learn, TF-IDF, NumPy, Flask",
+    "summary": "Studied a reference-similarity proxy for reasoning reliability on 303,696 cleaned records. The report gives random forest R-squared of 0.824, but the target measures lexical agreement, not verified logical correctness. Later reports describe a neural-network application; implementation and leakage checks still need the original code."
+  },
+  {
+    "file": "yahtzee",
+    "title": "900,000 games of Yahtzee",
+    "category": "Simulation & statistics",
+    "dates": "September to December 2025",
+    "tools": "Python, NumPy, Pandas, Streamlit, Plotly, ANOVA",
+    "summary": "Coauthored a simulation of 900,000 games across 450 heuristic combinations. Reroll rules accounted for about 80% of variation in this experiment; the best combination averaged 176.18 points. The report also describes a Streamlit dashboard for exploring strategies."
+  },
+  {
+    "file": "life-expectancy",
+    "title": "Modeling global life expectancy",
+    "category": "Statistical modeling",
+    "dates": "September to December 2025",
+    "tools": "R, regression, Principal Component Regression, ANOVA",
+    "summary": "Coauthored a regression study of WHO country-year data. The final report gives adjusted R-squared of 0.883 and residual standard error of 3.22 years after reducing 2,928 cleaned records to 2,912. Explored transformations, interactions, and Principal Component Regression. These are fitted-model results, not held-out prediction accuracy."
+  },
+  {
+    "file": "distributed-ml",
+    "title": "Distributed in-memory machine learning",
+    "category": "Data engineering",
+    "dates": "February to May 2025",
+    "tools": "Python, Apache Spark, H2O AutoML",
+    "summary": "Designed a pipeline for terrorism data analysis that combines Spark for distributed processing with H2O AutoML for model training, validation, and selection at scale."
+  },
+  {
+    "file": "language-tries",
+    "title": "Language detection with tries",
+    "category": "Natural language processing",
+    "dates": "February to May 2025",
+    "tools": "C++",
+    "summary": "Coauthored LangWitch, a C++ detector using separate word tries for five languages and Levenshtein fuzzy matching. Word-level matches make decisions inspectable. Illustrative tests expose ambiguity and noisy-input failures; no aggregate benchmark accuracy is established."
+  },
+  {
+    "file": "auc-sweepers",
+    "title": "AUC-Sweepers",
+    "category": "Robotics / Project management",
+    "dates": "February to May 2025",
+    "tools": "Python, Raspberry Pi, Arduino",
+    "summary": "Led the AUC Robotics Club project as Project Manager and delivered a functional autonomous minesweeper robot with Raspberry Pi-powered logic and a custom Python mobile app as its wireless controller."
+  },
+  {
+    "file": "human-gorilla-expression",
+    "title": "Human and gorilla gene expression",
+    "category": "Bioinformatics coursework",
+    "dates": "Fall 2025",
+    "tools": "R, Bioconductor, limma",
+    "summary": "Reanalyzed six published fibroblast microarrays using differential expression, multiple-testing correction, annotation, and visualizations. The expression scale needs verification before interpreting the reported fold changes."
+  },
+  {
+    "file": "penguin-classification",
+    "title": "A perfect training score is not the whole story",
+    "category": "Statistical classification coursework",
+    "dates": "Spring 2025",
+    "tools": "R, FLDA, multinomial regression",
+    "summary": "Compared classifiers on penguin morphology. FLDA had 1.5% leave-one-out error; multinomial regression had 2.1% despite zero training error. Coauthored report results, not an external validation."
+  },
+  {
+    "file": "penguin-clustering",
+    "title": "What makes a useful cluster?",
+    "category": "Unsupervised learning coursework",
+    "dates": "Spring 2025",
+    "tools": "R, hierarchical clustering, k-means",
+    "summary": "Compared 50 clustering configurations on penguin measurements. Examined how distance, linkage, and cluster count change separation and agreement with known species, with labels reserved for comparison after fitting."
+  },
+  {
+    "file": "voice-dimensionality-reduction",
+    "title": "Choosing a smaller representation",
+    "category": "Dimensionality reduction coursework",
+    "dates": "Spring 2025",
+    "tools": "R, PCA, classical MDS, BACON",
+    "summary": "Compared variance-preserving PCA with distance-preserving MDS on voice measurements. Studied the effect of outlier filtering and the information lost in a two-dimensional view. This was exploratory coursework, not a diagnostic model."
+  },
+  {
+    "file": "heart-disease-statistics",
+    "title": "From a statistical question to a test",
+    "category": "Statistics coursework",
+    "dates": "Spring 2025",
+    "tools": "Python, confidence intervals, hypothesis tests",
+    "summary": "Coauthored an analysis of 50 heart disease records using descriptive statistics, confidence intervals, and tests for means, proportions, and variances. Small-sample associations do not establish clinical or causal conclusions."
+  },
+  {
+    "file": "arab-resistance-music",
+    "title": "Music, memory, and resistance",
+    "category": "Music and cultural research",
+    "dates": "Fall 2025",
+    "tools": "Historical and literature-based analysis",
+    "summary": "Examined resistance music in Arab traditions, including oral transmission, prison repertoires, cassette circulation, and later revival. An academic essay rather than an original interview or recording dataset."
+  },
+  {
+    "file": "sufi-music",
+    "title": "Sufi influences on musical traditions",
+    "category": "Music and cultural research",
+    "dates": "Fall 2025",
+    "tools": "Historical and literature-based analysis",
+    "summary": "Explored Sufi influences on Arab musical traditions across the eighth through eighteenth centuries, connecting debates about listening with musical form, instruments, and regional practices."
+  }
+]

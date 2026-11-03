@@ -1,0 +1,17 @@
+{
+  "name": "Abdelmoniem Saad",
+  "intro": "Data Science at AUC. Bioinformatics and Computer Science minors.",
+  "chips": [
+    "What did the Yahtzee simulation find?",
+    "Why is a perfect training score misleading in his penguin project?",
+    "Why does this site use RAG instead of fine-tuning?"
+  ],
+  "buildLinkText": "How it was built",
+  "waitingText": "Looking through the project notes.",
+  "loggingNotice": "AI answers use curated notes and may be incomplete. Questions and timestamps are logged. Please do not include personal information.",
+  "links": {
+    "resume": "",
+    "github": "https://github.com/abdelmoniem-saad",
+    "linkedin": "https://www.linkedin.com/in/abdalmoniem-saad/"
+  }
+}

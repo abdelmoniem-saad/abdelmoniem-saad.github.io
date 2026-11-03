@@ -1,0 +1,20 @@
+[
+  {"question": "Which choices mattered most in the Yahtzee simulation, and how many games were played?", "expected_file": "resume-projects/yahtzee.md"},
+  {"question": "Was the 0.883 life expectancy result measured on held-out countries?", "expected_file": "resume-projects/life-expectancy.md"},
+  {"question": "Does his reasoning reliability model measure correctness or similarity to reference answers?", "expected_file": "resume-projects/chain-of-thought.md"},
+  {"question": "How did the language detector deal with misspelled words and words shared by languages?", "expected_file": "resume-projects/language-tries.md"},
+  {"question": "Did he collect new human and gorilla samples, and which differential expression tools did he use?", "expected_file": "resume-projects/human-gorilla-expression.md"},
+  {"question": "Why was zero training error not enough to choose the best penguin species classifier?", "expected_file": "other-projects/penguin-classification.md"},
+  {"question": "How did distance and linkage affect penguin clusters, and were species labels used during fitting?", "expected_file": "other-projects/penguin-clustering.md"},
+  {"question": "Did a two-dimensional MDS view preserve almost ninety percent of the voice data structure?", "expected_file": "other-projects/voice-dimensionality-reduction.md"},
+  {"question": "What statistical tests did his fifty-record heart disease assignment practice?", "expected_file": "other-projects/heart-disease-statistics.md"},
+  {"question": "Which paper examines how songs circulate through imprisonment and cassette recordings?", "expected_file": "other-projects/arab-resistance-music.md"},
+  {"question": "What did his historical music essay discuss about sama, dhikr, and instruments?", "expected_file": "other-projects/sufi-music.md"},
+  {"question": "Why use retrieval for this website instead of fine-tuning or putting every report in the prompt?", "expected_file": "other-projects/this-site.md"},
+  {"question": "Why did this site choose Qwen embeddings over a paid API or a local MiniLM model?", "expected_file": "other-projects/this-site.md"},
+  {"question": "How does the site choose four notes without a vector database?", "expected_file": "other-projects/this-site.md"},
+  {"question": "What happens when the free daily AI allowance is exhausted?", "expected_file": "other-projects/this-site.md"},
+  {"question": "What was the outcome of the intersectional bias benchmark in Copenhagen?", "expected_file": "resume-projects/slice-discovery.md"},
+  {"question": "What is his Egyptian football game built with, and is it finished?", "expected_file": "resume-projects/egyptian-football.md"},
+  {"question": "How did his RNA expression work connect to protein structure analysis?", "expected_file": "resume-projects/rna-protein-analysis.md"}
+]
