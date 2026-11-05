@@ -45,7 +45,33 @@
     "category": "Statistical modeling",
     "dates": "September to December 2025",
     "tools": "R, regression, Principal Component Regression, ANOVA",
-    "summary": "Coauthored a regression study of WHO country-year data. The final report gives adjusted R-squared of 0.883 and residual standard error of 3.22 years after reducing 2,928 cleaned records to 2,912. Explored transformations, interactions, and Principal Component Regression. These are fitted-model results, not held-out prediction accuracy."
+    "summary": "Coauthored a regression study of WHO country-year data. The final report gives adjusted R-squared of 0.883 and residual standard error of 3.22 years after reducing 2,928 cleaned records to 2,912. Explored transformations, interactions, and Principal Component Regression. These are fitted-model results, not held-out prediction accuracy.",
+    "caseStudy": [
+      {
+        "heading": "The question",
+        "text": "Which measured health and socioeconomic factors are associated with life expectancy? This coauthored coursework used WHO data covering 193 countries from 2000 to 2015. The aim was to examine associations, not establish causes."
+      },
+      {
+        "heading": "From data to a model",
+        "text": "The raw data contained 2,938 country-year records. Removing missing response or adult-mortality values left 2,928. Other numeric missing values were median-imputed. The analysis then explored multiple regression, log transformations of seven skewed predictors, interaction terms, and influence diagnostics. Removing 16 influential observations left 2,912 records."
+      },
+      {
+        "heading": "Why consider principal components?",
+        "text": "Severe multicollinearity motivated Principal Component Regression: the interaction model had variance inflation factors above 200,000 and a condition number around 1,449. All 19 numeric components were retained alongside categorical and interaction terms, so this was not a compact component selection. Ridge regression and LASSO were proposed next steps, not completed comparisons."
+      },
+      {
+        "heading": "What the results mean",
+        "text": "The report gives adjusted R-squared of 0.883 and residual standard error of 3.22 years. These describe the fitted model. They are not held-out prediction accuracy or a measured error on unseen countries."
+      },
+      {
+        "heading": "What remains unresolved",
+        "text": "Country-year records were treated as independent rather than modeled with country effects. Median imputation and continent aggregation lose information. Formal normality and heteroscedasticity tests also report small p-values, so the report does not establish that every assumption passed. A panel model is another proposed next step."
+      },
+      {
+        "heading": "Source and contribution",
+        "text": "Based on the supplied December 2025 MACT 4231 report and dataset explanation. This is a team study; the available material does not separate individual contributions. The results have not been independently rerun from the original code."
+      }
+    ]
   },
   {
     "file": "distributed-ml",

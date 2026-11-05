@@ -1,4 +1,4 @@
-import { roomVertices } from "./room-geometry.js?v=8";
+import { roomVertices, roomFrames } from "./room-geometry.js?v=12";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -54,6 +54,9 @@ export function mountRoom(canvas) {
     flat in float vMaterial;
     flat in float vDestination;
     uniform sampler2D uDepth;
+    uniform sampler2D uPhotos[3];
+    uniform vec4 uFrames[3];
+    uniform vec3 uPhotoRatios;
     uniform int uMode;
     uniform float uHover;
     uniform vec3 uBackdrop;
@@ -72,12 +75,27 @@ export function mountRoom(canvas) {
           shade += shadowPosition.z - bias > depth ? 0.04 : 0.0;
         }
       }
-      if (vMaterial > 3.5) {
+      if (vMaterial > 3.5 && vMaterial < 4.5) {
         float falloff = 1.0 - smoothstep(4.88, 5.22, length(vPosition.xz));
         color = vec4(uBackdrop * (1.0 - shade * falloff * 0.12), 1.0);
         return;
       }
       vec3 pigment = vColor;
+      if (vMaterial > 4.5 && normal.z > 0.5) {
+        int index = int(vMaterial) - 5;
+        vec4 frame = uFrames[index];
+        vec2 uv = (vPosition.xy - frame.xy) / frame.zw;
+        float aspect = frame.z / frame.w;
+        float ratio = uPhotoRatios[index];
+        if (ratio > aspect) uv.y *= ratio / aspect;
+        else uv.x *= aspect / ratio;
+        uv += 0.5;
+        if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
+          if (index == 0) pigment = texture(uPhotos[0], uv).rgb;
+          else if (index == 1) pigment = texture(uPhotos[1], uv).rgb;
+          else pigment = texture(uPhotos[2], uv).rgb;
+        }
+      }
       if (vMaterial > 0.5 && vMaterial < 1.5) {
         float grain = sin(vPosition.x * 68.0 + sin(vPosition.z * 6.0) * 1.7) * 0.014;
         pigment += grain;
@@ -92,7 +110,7 @@ export function mountRoom(canvas) {
       float sky = 0.60 + max(normal.y, 0.0) * 0.10;
       vec3 lit = pigment * (sky + diffuse * 0.36 * (1.0 - shade * 0.85));
       lit *= 0.96 + smoothstep(0.0, 0.22, max(vPosition.y, 0.0)) * 0.04;
-      if (vMaterial > 2.5) lit = pigment;
+      if (vMaterial > 2.5 && vMaterial < 3.5) lit = pigment;
       if (uHover > 0.5 && abs(vDestination - uHover) < 0.1) lit = mix(lit, lit * 1.06 + vec3(0.015), 0.7);
       color = vec4(lit, 1.0);
     }`]];
@@ -115,7 +133,22 @@ export function mountRoom(canvas) {
     gl.enableVertexAttribArray(attribute);
     gl.vertexAttribPointer(attribute, size, gl.FLOAT, false, 44, offset * 4);
   }
-  const uniforms = Object.fromEntries(["uCamera", "uLight", "uMode", "uDepth", "uHover", "uBackdrop"].map(name => [name, gl.getUniformLocation(program, name)]));
+  const uniforms = Object.fromEntries(["uCamera", "uLight", "uMode", "uDepth", "uHover", "uBackdrop", "uPhotos[0]", "uFrames[0]", "uPhotoRatios"].map(name => [name, gl.getUniformLocation(program, name)]));
+  const photoTextures = roomFrames.map((frame, index) => {
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1 + index);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([224, 212, 197, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return texture;
+  });
+  gl.uniform1iv(uniforms["uPhotos[0]"], [1, 2, 3]);
+  gl.uniform4fv(uniforms["uFrames[0]"], roomFrames.flatMap(([x, y, width, height]) => [x, y, width - 0.27, height - 0.28]));
+  gl.uniform3fv(uniforms.uPhotoRatios, [1, 1, 1]);
+  gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.DEPTH_TEST);
   const depthTexture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, depthTexture);
@@ -202,7 +235,7 @@ export function mountRoom(canvas) {
 
   function focusRoom() {
     from = [...current];
-    target = positions[location.hash.slice(2)] || positions.room;
+    target = positions[location.hash.slice(2).split("/")[0]] || positions.room;
     start = performance.now();
     hover = 0;
     canvas.dataset.interactive = "false";
@@ -253,5 +286,45 @@ export function mountRoom(canvas) {
     else focusRoom();
   });
   focusRoom();
+  async function loadFramePhotos() {
+    try {
+      const response = await fetch("data/exchange.json", { signal: AbortSignal.timeout(12000) });
+      if (!response.ok) return;
+      const gallery = await response.json();
+      if (lost) return;
+      const photos = (gallery.groups || []).flatMap(group => group.photos || []).filter(photo => /^[a-z0-9-]+$/.test(photo.file) && photo.w > 0 && photo.h > 0 && photo.alt);
+      const portraits = photos.filter(photo => photo.w < photo.h);
+      const landscape = photos.find(photo => photo.w >= photo.h);
+      const selected = [portraits[0], landscape, portraits[1]];
+      gl.uniform3fv(uniforms.uPhotoRatios, selected.map(photo => photo ? photo.w / photo.h : 1));
+      await Promise.all(selected.map(async (photo, index) => {
+        if (!photo) return;
+        const sources = [];
+        if (/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(photo.preview || "") && photo.preview.length <= 1024) sources.push(photo.preview);
+        sources.push(`photos/exchange/thumb/${photo.file}.webp`);
+        for (const source of sources) {
+          if (lost) return;
+          try {
+            let blob;
+            if (source.startsWith("data:")) blob = new Blob([Uint8Array.from(atob(source.split(",")[1]), character => character.charCodeAt(0))], { type: "image/webp" });
+            else {
+              const imageResponse = await fetch(source, { signal: AbortSignal.timeout(12000) });
+              if (!imageResponse.ok) continue;
+              blob = await imageResponse.blob();
+            }
+            const bitmap = await createImageBitmap(blob, { imageOrientation: "flipY" });
+            if (lost) { bitmap.close(); return; }
+            gl.activeTexture(gl.TEXTURE1 + index);
+            gl.bindTexture(gl.TEXTURE_2D, photoTextures[index]);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+            bitmap.close();
+            gl.activeTexture(gl.TEXTURE0);
+            if (!frame) frame = requestAnimationFrame(draw);
+          } catch { continue; }
+        }
+      }));
+    } catch { return; }
+  }
+  loadFramePhotos();
   return true;
 }

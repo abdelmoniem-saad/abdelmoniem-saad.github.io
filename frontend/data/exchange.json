@@ -1,5 +1,44 @@
 {
-  "title": "Copenhagen",
-  "intro": "Exchange student in the Data Science program at the University of Copenhagen, February to June 2026, with an Erasmus+ scholarship. Coursework included Signal and Image Processing, Databases and Information Systems, an Individual Study Project, and Fundamental Bioinformatics. Photos and personal stories will be added later.",
-  "groups": []
+  "title": "Lake Como & Prague",
+  "intro": "",
+  "groups": [
+    {
+      "name": "Lake Como",
+      "dates": "",
+      "blurb": "Italy",
+      "photos": [
+        {
+          "file": "dsc-0621",
+          "alt": "Portrait on the shore of Lake Como, Italy, with a ferry and mountains behind.",
+          "caption": "Lake Como, Italy",
+          "w": 1063,
+          "h": 1600,
+          "preview": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwBACdASoVACAAPyWEt1OuKSUisBgIAcAkiWUAt7gynoepGuPFour9bsVkqU+ACYAA/sPYozvBCPjWEYeohLb0JScpVBiN5F6B1IBjmPtoCGqet8KOlvo7bIx3FgMmoJr0gxWhNIl6S/ulEKAJN5qeRF6mnmPJRFF1wAAA"
+        },
+        {
+          "file": "dsc-0975",
+          "alt": "Portrait on a boat on Lake Como, Italy, with mountains across the water.",
+          "caption": "Lake Como, Italy",
+          "w": 1063,
+          "h": 1600,
+          "preview": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAwBQCdASoVACAAPyWEtlYuKCSjqAqpwCSJQBYdhpz+A0//9rOIk0CfP80toohXhwYgAAD+1riUreBoLzGq8hvpmS62337vIdVsTdWubaQ+54//xUGQ2LeM8Jbl5toS3ZGhfLO2h87QH3LQQPhUzVF+9+kR4zPG+M9fyMtjIa997QigG0RZFQAA"
+        }
+      ]
+    },
+    {
+      "name": "Prague",
+      "dates": "",
+      "blurb": "",
+      "photos": [
+        {
+          "file": "dsc-0973",
+          "alt": "Portrait in Prague at night, in front of an illuminated historic building.",
+          "caption": "Prague",
+          "w": 1600,
+          "h": 1063,
+          "preview": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBQCdASogABUAPyV+uFQuJ6UjMBgIAcAkiWQAyyw0b5oOje2l3TTWDGWPAAn5x+oAAP7ugLIdJLZwREG2zSHvHcWFcmclMcDiySgbQMtxvVGjgGEFvQ7X8PFiD3Z1JjoqVal+tlBbRisahc+tMETGu0770AAA"
+        }
+      ]
+    }
+  ]
 }

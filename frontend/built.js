@@ -1,15 +1,30 @@
 let rendered = false;
+let loading = false;
 
 export async function renderBuilt() {
-  if (rendered) return;
-  rendered = true;
+  if (rendered || loading) return;
+  loading = true;
   const container = document.querySelector("#built-content");
-  const [built, evaluation] = await Promise.all(["data/built.json", "data/eval-results.json"].map(async path => {
-    try {
-      const response = await fetch(path, { cache: "no-store" });
-      return response.ok ? await response.json() : {};
-    } catch { return {}; }
-  }));
+  const notice = document.querySelector("#built-status");
+  const retry = document.querySelector("#built-retry");
+  notice.textContent = "Loading build notes...";
+  retry.hidden = true;
+  let built;
+  let evaluation;
+  try {
+    [built, evaluation] = await Promise.all(["data/built.json", "data/eval-results.json"].map(async path => {
+      const response = await fetch(path, { signal: AbortSignal.timeout(12000) });
+      if (path.endsWith("eval-results.json") && response.status === 404) return {};
+      if (!response.ok) throw new Error("Build notes unavailable");
+      return response.json();
+    }));
+  } catch {
+    notice.textContent = "Build notes could not load. Please try again.";
+    retry.hidden = false;
+    return;
+  } finally { loading = false; }
+  rendered = true;
+  notice.textContent = "";
   const summary = document.querySelector("#built-summary");
   summary.textContent = typeof built.summary === "string" ? built.summary : "";
   summary.hidden = !summary.textContent.trim();

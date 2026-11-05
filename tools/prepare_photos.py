@@ -1,4 +1,5 @@
 import argparse
+import base64
 import io
 import json
 import re
@@ -39,6 +40,17 @@ def verify_gallery(root, gallery, manifest):
             if not isinstance(photo.get("alt"), str) or not photo["alt"].strip():
                 failures.append(f"{name}: alt text is empty")
             expected[name] = photo
+            preview = photo.get("preview", "")
+            if not isinstance(preview, str) or not preview.startswith("data:image/webp;base64,") or len(preview) > 1024:
+                failures.append(f"{name}: preview is missing or exceeds 1 KB")
+            else:
+                try:
+                    with Image.open(io.BytesIO(base64.b64decode(preview.split(",", 1)[1], validate=True))) as image:
+                        image.load()
+                        if image.format != "WEBP" or max(image.size) > 32 or image.getexif() or any(key in image.info for key in ("exif", "xmp", "icc_profile", "comment")):
+                            failures.append(f"{name}: invalid preview")
+                except (ValueError, OSError):
+                    failures.append(f"{name}: unreadable preview")
             for variant in ("full", "thumb"):
                 path = output / variant / f"{name}.webp"
                 if not path.is_file():
@@ -112,10 +124,22 @@ def prepare_gallery(root, gallery):
             clean = Image.frombytes("RGB", oriented.size, oriented.tobytes())
             width, height = write_webp(clean, output / "full" / f"{name}.webp", 1600, 80)
             write_webp(clean, output / "thumb" / f"{name}.webp", 600, 75)
+            preview = clean.copy()
+            preview.thumbnail((32, 32), Image.Resampling.LANCZOS)
+            preview_output = io.BytesIO()
+            preview.save(preview_output, format="WEBP", quality=25, method=6)
+            if preview_output.tell() > 720:
+                preview.thumbnail((16, 16), Image.Resampling.LANCZOS)
+                preview_output = io.BytesIO()
+                preview.save(preview_output, format="WEBP", quality=15, method=6)
+            preview_data = "data:image/webp;base64," + base64.b64encode(preview_output.getvalue()).decode("ascii")
+            if len(preview_data) > 1024:
+                raise ValueError(f"{name}: preview exceeds 1 KB")
         if name in entries:
             entries[name]["w"], entries[name]["h"] = width, height
+            entries[name]["preview"] = preview_data
         else:
-            added.append((captured, source.name, {"file": name, "alt": "", "caption": "", "w": width, "h": height}))
+            added.append((captured, source.name, {"file": name, "alt": "", "caption": "", "w": width, "h": height, "preview": preview_data}))
     if added:
         unsorted = next((group for group in manifest["groups"] if group.get("name") == "unsorted"), None)
         if unsorted is None:

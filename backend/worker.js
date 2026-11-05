@@ -117,6 +117,18 @@ export default {
       const chunks = await retrieveChunks(query, env.AI);
       headers.set("Content-Type", "text/plain; charset=utf-8");
       if (!chunks.length) return new Response("I don't have that information.", { headers });
+      const notes = chunks.map(chunk => {
+        const source = String(chunk.metadata.source || "").slice(0, 160);
+        const title = chunk.text.match(/^#+\s+(.+)$/m)?.[1] || "Project note";
+        const project = source.match(/^(?:resume-projects|other-projects)\/([a-z0-9-]+)\.md$/)?.[1] || "";
+        const excerpt = chunk.text.replace(/^#+[^\n]*\n/gm, "").replace(/\s+/g, " ").trim();
+        return {
+          source,
+          title: title.slice(0, 100),
+          excerpt: excerpt.length > 260 ? excerpt.slice(0, 257).replace(/\s+\S*$/, "") + "..." : excerpt,
+          project: project === "this-site" ? "" : project
+        };
+      });
       const context = chunks.map(chunk => Object.entries(chunk.metadata).map(([key, value]) => `${key}: ${value}`).join("\n") + "\n" + chunk.text).join("\n\n");
       const upstream = await env.AI.run("@cf/qwen/qwen3-30b-a3b-fp8", {
         messages: [
@@ -147,6 +159,8 @@ export default {
         },
         async cancel() { await parts.return(); }
       });
+      headers.set("X-Retrieved-Notes", encodeURIComponent(JSON.stringify(notes)));
+      headers.set("Access-Control-Expose-Headers", "X-Retrieved-Notes");
       return new Response(output, { headers });
     } catch (error) {
       headers.delete("Content-Type");

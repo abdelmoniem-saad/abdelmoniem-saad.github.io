@@ -1,7 +1,7 @@
 import { BACKEND_URL } from "./config.js";
-import { renderBuilt } from "./built.js";
-import { loadGallery } from "./gallery.js?v=2";
-import { mountRoom } from "./room.js?v=9";
+import { renderBuilt } from "./built.js?v=10";
+import { loadGallery } from "./gallery.js?v=11";
+import { mountSliceDemo } from "./slice-demo.js?v=13";
 
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
@@ -14,9 +14,44 @@ let history = [];
 let sending = false;
 let exchange;
 let lastObject;
+let chatController;
+let galleryLoading = false;
+let projectsLoading = false;
+let projectsLoaded = false;
+let previousRoute;
+const scrollPositions = new Map();
+let readingMode = new URLSearchParams(location.search).get("view") === "reading";
+let roomStarted = false;
+document.body.dataset.layout = readingMode ? "reading" : "room";
+document.querySelector(".reading-introduction").hidden = !readingMode;
+const viewMode = document.querySelector("#view-mode");
+viewMode.textContent = readingMode ? "Room view" : "Reading view";
 
 const roomCanvas = document.querySelector("#room-canvas");
-if (!mountRoom(roomCanvas)) roomCanvas.parentElement.classList.add("room-fallback");
+function loadRoom() {
+  if (readingMode || roomStarted) return;
+  roomStarted = true;
+  const fallback = document.querySelector(".room-art");
+  fallback.src = fallback.dataset.src;
+  import("./room.js?v=12").then(({ mountRoom }) => {
+    if (readingMode) { roomStarted = false; return; }
+    if (!mountRoom(roomCanvas)) roomCanvas.parentElement.classList.add("room-fallback");
+  }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
+}
+loadRoom();
+viewMode.addEventListener("click", event => {
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.history.replaceState(null, "", viewMode.href);
+  readingMode = !readingMode;
+  document.body.dataset.layout = readingMode ? "reading" : "room";
+  document.querySelector(".reading-introduction").hidden = !readingMode;
+  scrollPositions.clear();
+  previousRoute = null;
+  loadRoom();
+  route();
+});
+window.history.scrollRestoration = "manual";
 
 function setText(selector, value) {
   const element = document.querySelector(selector);
@@ -25,15 +60,32 @@ function setText(selector, value) {
 }
 
 function route() {
+  const requestedMode = new URLSearchParams(location.search).get("view") === "reading";
+  if (requestedMode !== readingMode) {
+    readingMode = requestedMode;
+    document.body.dataset.layout = readingMode ? "reading" : "room";
+    document.querySelector(".reading-introduction").hidden = !readingMode;
+    scrollPositions.clear();
+    previousRoute = null;
+    loadRoom();
+  }
   if (location.hash === "#main") {
     document.querySelector("#main").focus();
     return;
   }
-  const requested = location.hash.slice(2) || "room";
+  const panel = document.querySelector(".focus-panel");
+  if (previousRoute && previousRoute !== location.hash) scrollPositions.set(previousRoute, [panel.scrollTop, window.scrollY]);
+  previousRoute = location.hash;
+  const requested = location.hash.slice(2).split("/")[0] || "room";
   const active = ["room", "ask", "projects", "built", "exchange"].includes(requested) ? requested : "room";
+  const modeAddress = new URL(location.href);
+  viewMode.textContent = readingMode ? "Room view" : "Reading view";
+  if (readingMode) modeAddress.searchParams.delete("view");
+  else modeAddress.searchParams.set("view", "reading");
+  viewMode.href = `${modeAddress.search || "?"}${location.hash || "#/room"}`;
   document.body.dataset.focus = active;
   document.querySelector(".focus-panel").hidden = active === "room";
-  document.querySelector(".focus-panel").scrollTop = 0;
+  panel.scrollTop = 0;
   document.querySelector(".room-scene").inert = active !== "room";
   for (const view of document.querySelectorAll("[data-view]")) view.hidden = view.dataset.view !== active;
   for (const link of document.querySelectorAll("[data-route]")) {
@@ -43,15 +95,41 @@ function route() {
   const heading = document.querySelector(`[data-view="${active}"] h1`);
   const title = { room: "The room", ask: "Ask", projects: "Projects", exchange: heading.textContent, built: "How it was built" }[active];
   document.title = [site.name, title].filter(Boolean).join(" | ") || "Ask";
-  if (active === "room" && lastObject) lastObject.focus({ preventScroll: true });
+  if (active === "room" && lastObject && !readingMode) lastObject.focus({ preventScroll: true });
   else if (!heading.hidden) heading.focus({ preventScroll: true });
   window.scrollTo(0, 0);
   if (active === "built") renderBuilt();
-  if (active === "exchange") exchange?.render();
+  if (active === "exchange") renderExchange();
+  if (active === "projects") renderProjects();
+  if (active === "projects" && projectsLoaded) showProject();
+  const saved = scrollPositions.get(location.hash);
+  const destinationHash = location.hash;
+  if (saved) requestAnimationFrame(() => {
+    if (destinationHash !== location.hash) return;
+    panel.scrollTop = saved[0];
+    window.scrollTo(0, saved[1]);
+  });
+}
+
+function showProject() {
+  if (document.body.dataset.focus !== "projects") return;
+  const slug = location.hash.split("/")[2] || "";
+  const target = /^[a-z0-9-]+$/.test(slug) ? document.getElementById(`project-${slug}`) : null;
+  for (const entry of document.querySelectorAll(".project-entry")) entry.open = entry === target;
+  document.querySelector("#projects-status").textContent = slug && !target ? "That project link was not found. Browse the projects below." : "";
+  if (!target) return;
+  document.title = [site.name, target.querySelector("h2").textContent].filter(Boolean).join(" | ");
+  target.querySelector("summary").focus({ preventScroll: true });
+  if (!scrollPositions.has(location.hash)) requestAnimationFrame(() => {
+    if (location.hash.split("/")[2] !== slug) return;
+    if (readingMode || matchMedia("(max-width: 39.99rem)").matches) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 24);
+    else document.querySelector(".focus-panel").scrollTop = target.offsetTop - 24;
+  });
 }
 
 function updateInput() {
   send.disabled = sending || !input.value.trim();
+  document.querySelector("#stop-answer").hidden = !sending;
   const count = document.querySelector("#character-count");
   count.hidden = input.value.length < 400;
   count.textContent = `${input.value.length} / 500`;
@@ -80,10 +158,11 @@ form.addEventListener("submit", async event => {
   updateInput();
   addMessage("user", question);
   const controller = new AbortController();
+  chatController = controller;
   const timeout = setTimeout(() => controller.abort(), 90000);
   const pending = setTimeout(() => {
-    waiting.textContent = site.waitingText || "";
-    waiting.hidden = !waiting.textContent;
+    waiting.textContent = site.waitingText || "The answer is taking a moment.";
+    waiting.hidden = false;
   }, 4000);
   let answer;
   try {
@@ -108,26 +187,66 @@ form.addEventListener("submit", async event => {
       clearTimeout(pending);
       waiting.hidden = true;
       reply += decoder.decode(value, { stream: true });
+      const following = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 64;
       answer.textContent = reply;
-      messages.scrollTop = messages.scrollHeight;
+      if (following) messages.scrollTop = messages.scrollHeight;
     }
     reply += decoder.decode();
     answer.textContent = reply;
     if (!reply.trim()) throw new Error("No answer arrived. Please try again.");
+    const encodedSources = response.headers.get("X-Retrieved-Notes");
+    if (encodedSources && encodedSources.length < 16000) {
+      let sources = [];
+      try { sources = JSON.parse(decodeURIComponent(encodedSources)); } catch { sources = []; }
+      if (Array.isArray(sources) && sources.length > 0 && sources.length <= 4) {
+        const disclosure = document.createElement("details");
+        disclosure.className = "retrieved-notes";
+        const label = document.createElement("summary");
+        label.textContent = "Retrieved notes";
+        const explanation = document.createElement("p");
+        explanation.textContent = "These notes were supplied to the AI. They do not verify every claim in its answer.";
+        disclosure.append(label, explanation);
+        for (const source of sources) {
+          if (!source || typeof source.title !== "string" || typeof source.excerpt !== "string") continue;
+          const section = document.createElement("section");
+          const title = document.createElement("h3");
+          title.textContent = source.title.slice(0, 100);
+          const excerpt = document.createElement("p");
+          excerpt.textContent = source.excerpt.slice(0, 260);
+          section.append(title, excerpt);
+          if (typeof source.project === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.project)) {
+            const link = document.createElement("a");
+            link.href = `#/projects/${source.project}`;
+            link.textContent = "Open project";
+            section.append(link);
+          } else if (source.source === "other-projects/this-site.md") {
+            const link = document.createElement("a");
+            link.href = "#/built";
+            link.textContent = "How it was built";
+            section.append(link);
+          }
+          disclosure.append(section);
+        }
+        if (disclosure.querySelector("section")) answer.closest("article").append(disclosure);
+      }
+    }
     history = [...history, { role: "user", content: question }, { role: "assistant", content: reply.slice(0, 2000) }].slice(-6);
-    input.value = "";
+    if (input.value.trim() === question) input.value = "";
     status.textContent = "";
   } catch (error) {
-    if (answer) answer.closest("article").remove();
-    addMessage("error", error.name === "AbortError" ? "The answer timed out. Please try again." : error instanceof TypeError ? "Could not connect. Please try again." : error.message);
+    if (answer && !answer.textContent.trim()) answer.closest("article").remove();
+    if (answer?.textContent.trim()) answer.closest("article").classList.add("message-incomplete");
+    addMessage("error", controller.signal.reason === "visitor" ? "Answer stopped. Your draft is still in the input." : error.name === "AbortError" ? "The answer timed out. Please try again." : error instanceof TypeError ? "Could not connect. Your draft is still here. Please try again." : error.message);
   } finally {
     clearTimeout(timeout);
     clearTimeout(pending);
     waiting.hidden = true;
     sending = false;
+    chatController = null;
     updateInput();
   }
 });
+document.querySelector("#stop-answer").addEventListener("click", () => chatController?.abort("visitor"));
 
 input.addEventListener("input", updateInput);
 input.addEventListener("keydown", event => {
@@ -142,68 +261,162 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !document.querySelector("dialog[open]") && document.body.dataset.focus !== "room") location.hash = "/room";
 });
 
-try {
-  const response = await fetch("data/site.json", { cache: "no-store" });
-  if (response.ok) site = await response.json();
-} catch {
-  site = {};
-}
-setText("#site-name", site.name);
-setText("#intro", site.intro);
-setText("#build-link", site.buildLinkText);
-setText("#footer-build-link", site.buildLinkText);
-setText("#logging-notice", site.loggingNotice);
-for (const name of ["resume", "github", "linkedin"]) {
-  const link = document.querySelector(`#${name}-link`);
-  const value = site.links?.[name];
-  if (typeof value !== "string" || !value.trim()) continue;
+async function loadSite() {
+  const notice = document.querySelector("#site-status");
+  const retry = document.querySelector("#site-retry");
+  retry.hidden = true;
+  notice.textContent = "Loading introduction...";
   try {
-    const address = new URL(value, location.href);
-    if (!["https:", "http:"].includes(address.protocol)) continue;
-    link.href = value;
-    link.hidden = false;
-  } catch { link.hidden = true; }
-}
-const suggestions = document.querySelector("#suggestions");
-for (const question of Array.isArray(site.chips) ? site.chips : []) {
-  if (typeof question !== "string" || !question.trim() || question.length > 500) continue;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = question;
-  button.addEventListener("click", () => { input.value = question; updateInput(); form.requestSubmit(); });
-  suggestions.append(button);
-}
-suggestions.hidden = !suggestions.childElementCount;
-exchange = await loadGallery("data/exchange.json", document.querySelector("#exchange-content"), document.querySelector("#exchange-title"));
-document.querySelector("#exchange-nav").hidden = !exchange.visible;
-document.querySelector(".object-gallery").hidden = !exchange.visible;
-try {
-  const response = await fetch("data/projects.json", { cache: "no-store" });
-  const projects = response.ok ? await response.json() : [];
-  for (const [index, project] of projects.entries()) {
-    if (!project.title || !project.summary) continue;
-    const article = document.createElement("details");
-    article.className = "project-entry";
-    const summary = document.createElement("summary");
-    const number = document.createElement("span");
-    number.className = "project-number";
-    number.textContent = String(index + 1).padStart(2, "0");
-    const heading = document.createElement("h2");
-    heading.textContent = project.title;
-    summary.append(number, heading);
-    const detail = document.createElement("div");
-    detail.className = "project-detail";
-    for (const [tag, value] of [["p", project.category], ["p", project.dates], ["p", project.summary], ["p", project.tools]]) {
-      if (!value) continue;
-      const element = document.createElement(tag);
-      element.textContent = value;
-      detail.append(element);
-    }
-    article.append(summary, detail);
-    document.querySelector("#project-list").append(article);
+    const response = await fetch("data/site.json", { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error("Site information unavailable");
+    site = await response.json();
+  } catch {
+    notice.textContent = "The introduction could not load. You can still explore the site.";
+    retry.hidden = false;
+    return;
   }
-} catch { document.querySelector(".section-note").textContent = "Projects could not be loaded. Please reload the page."; }
+  notice.textContent = "";
+  setText("#site-name", site.name);
+  if (site.name && !document.title.startsWith(`${site.name} | `)) document.title = `${site.name} | ${document.title}`;
+  setText("#intro", site.intro);
+  setText("#build-link", site.buildLinkText);
+  setText("#footer-build-link", site.buildLinkText);
+  setText("#logging-notice", site.loggingNotice);
+  for (const name of ["resume", "github", "linkedin"]) {
+    const link = document.querySelector(`#${name}-link`);
+    const value = site.links?.[name];
+    if (typeof value !== "string" || !value.trim()) continue;
+    try {
+      const address = new URL(value, location.href);
+      if (!["https:", "http:"].includes(address.protocol)) continue;
+      link.href = value;
+      link.hidden = false;
+    } catch { link.hidden = true; }
+  }
+  const suggestions = document.querySelector("#suggestions");
+  suggestions.replaceChildren();
+  for (const question of Array.isArray(site.chips) ? site.chips : []) {
+    if (typeof question !== "string" || !question.trim() || question.length > 500) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = question;
+    button.addEventListener("click", () => { input.value = question; updateInput(); form.requestSubmit(); });
+    suggestions.append(button);
+  }
+  suggestions.hidden = !suggestions.childElementCount;
+  updateInput();
+}
+
+async function renderExchange() {
+  if (exchange) return exchange.render();
+  if (galleryLoading) return;
+  galleryLoading = true;
+  const notice = document.querySelector("#gallery-status");
+  const retry = document.querySelector("#gallery-retry");
+  notice.textContent = "Loading gallery...";
+  retry.hidden = true;
+  try {
+    exchange = await loadGallery("data/exchange.json", document.querySelector("#exchange-content"), document.querySelector("#exchange-title"));
+    document.querySelector("#exchange-nav").hidden = !exchange.visible;
+    document.querySelector(".object-gallery").hidden = !exchange.visible;
+    if (document.body.dataset.focus === "exchange") {
+      exchange.render();
+      document.title = [site.name, document.querySelector("#exchange-title").textContent || "Gallery"].filter(Boolean).join(" | ");
+    }
+    notice.textContent = "";
+  } catch {
+    notice.textContent = "The gallery could not load. Please try again.";
+    retry.hidden = false;
+  } finally { galleryLoading = false; }
+}
+
+async function renderProjects() {
+  if (projectsLoaded || projectsLoading) return;
+  projectsLoading = true;
+  const notice = document.querySelector("#projects-status");
+  const retry = document.querySelector("#projects-retry");
+  notice.textContent = "Loading projects...";
+  retry.hidden = true;
+  try {
+    const response = await fetch("data/projects.json", { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error("Projects unavailable");
+    const projects = await response.json();
+    const list = document.createDocumentFragment();
+    for (const [index, project] of projects.entries()) {
+      if (!project.title || !project.summary) continue;
+      const article = document.createElement("details");
+      article.className = "project-entry";
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.file)) continue;
+      article.id = `project-${project.file}`;
+      const summary = document.createElement("summary");
+      const number = document.createElement("span");
+      number.className = "project-number";
+      number.textContent = String(index + 1).padStart(2, "0");
+      const heading = document.createElement("h2");
+      heading.textContent = project.title;
+      summary.append(number, heading);
+      summary.addEventListener("click", event => {
+        event.preventDefault();
+        location.hash = article.open ? "/projects" : `/projects/${project.file}`;
+      });
+      const detail = document.createElement("div");
+      detail.className = "project-detail";
+      const permalink = document.createElement("a");
+      permalink.className = "project-permalink";
+      permalink.href = `#/projects/${project.file}`;
+      permalink.textContent = "Link to this project";
+      for (const [tag, value] of [["p", project.category], ["p", project.dates], ["p", project.summary], ["p", project.tools]]) {
+        if (!value) continue;
+        const element = document.createElement(tag);
+        element.textContent = value;
+        detail.append(element);
+      }
+      for (const part of project.caseStudy || []) {
+        if (!part.heading || !part.text) continue;
+        const section = document.createElement("section");
+        section.className = "case-section";
+        const title = document.createElement("h3");
+        title.textContent = part.heading;
+        const paragraph = document.createElement("p");
+        paragraph.textContent = part.text;
+        section.append(title, paragraph);
+        detail.append(section);
+      }
+      if (project.caseStudy?.length) {
+        const ask = document.createElement("a");
+        ask.href = "#/ask";
+        ask.className = "case-question";
+        ask.textContent = "Ask about this project";
+        ask.addEventListener("click", () => {
+          if (!input.value.trim() && !sending) input.value = `What are the main limitations of ${project.title}?`;
+          updateInput();
+        });
+        detail.append(ask);
+      }
+      if (project.file === "slice-discovery") {
+        mountSliceDemo(detail);
+      }
+      detail.append(permalink);
+      article.append(summary, detail);
+      list.append(article);
+    }
+    document.querySelector("#project-list").replaceChildren(list);
+    projectsLoaded = true;
+    notice.textContent = "";
+    showProject();
+  } catch {
+    notice.textContent = "Projects could not load. Please try again.";
+    retry.hidden = false;
+  } finally { projectsLoading = false; }
+}
+document.querySelector("#site-retry").addEventListener("click", loadSite);
+document.querySelector("#gallery-retry").addEventListener("click", renderExchange);
+document.querySelector("#projects-retry").addEventListener("click", renderProjects);
+document.querySelector("#built-retry").addEventListener("click", renderBuilt);
+window.addEventListener("offline", () => { status.textContent = "Offline. Your draft stays here."; });
+window.addEventListener("online", () => { status.textContent = "Connection restored. You can try again."; });
 route();
+loadSite();
 try {
   const response = await fetch(`${BACKEND_URL}/health`, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) status.textContent = "AI unavailable";
