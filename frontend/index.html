@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=13">
-  <script src="app.js?v=13" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=15">
+  <script src="app.js?v=15" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,14 +72,29 @@
       <p id="built-summary" hidden></p>
       <p id="built-status" class="load-status" role="status"></p>
       <button id="built-retry" class="retry-load" type="button" hidden>Retry build notes</button>
-      <figure class="architecture">
-        <svg viewBox="0 0 820 350" role="img" aria-label="Content preparation and question answering">
-          <g class="diagram-box"><rect x="10" y="20" width="190" height="60"/><rect x="310" y="20" width="190" height="60"/><rect x="610" y="20" width="190" height="60"/><rect x="10" y="145" width="190" height="60"/><rect x="310" y="145" width="190" height="60"/><rect x="610" y="145" width="190" height="60"/><rect x="310" y="270" width="190" height="60"/><rect x="610" y="270" width="190" height="60"/></g>
-          <g class="diagram-line"><path d="M200 50h110m190 0h110m95 30v65M200 175h110m190 0h110m95 60v65m-95 30H500m-190 0H105v-95"/></g>
-          <g class="diagram-text"><text x="105" y="55">Curated markdown</text><text x="405" y="55">Prepare embeddings</text><text x="705" y="55">Vector index</text><text x="105" y="180">Visitor question</text><text x="405" y="180">Worker /chat</text><text x="705" y="180">Retrieve top 4</text><text x="705" y="305">Grounded prompt</text><text x="405" y="305">Workers AI</text></g>
-          <text class="diagram-note" x="170" y="290">Streamed answer</text>
-        </svg>
-        <figcaption><ol><li>Prepare embeddings from curated markdown before deployment.</li><li>The page sends the question to the Worker.</li><li>Retrieve matching chunks from the prepared index.</li><li>Workers AI receives the grounded prompt and streams an answer to the page.</li></ol></figcaption>
+      <figure class="architecture" aria-labelledby="architecture-title">
+        <figcaption>
+          <h2 id="architecture-title">From notes to an answer</h2>
+          <p>Prepare the knowledge first. Retrieve the evidence when someone asks.</p>
+        </figcaption>
+        <section class="knowledge-flow" aria-labelledby="knowledge-title">
+          <div class="flow-heading"><h3 id="knowledge-title">Prepare the knowledge</h3><span>Before deployment</span></div>
+          <ol class="preparation-steps" role="list">
+            <li><span class="flow-number" aria-hidden="true">01</span><strong>Curate</strong><p>Turn reports into short notes with their caveats.</p></li>
+            <li><span class="flow-number" aria-hidden="true">02</span><strong>Embed</strong><p>Convert each note into a vector representing its meaning.</p></li>
+            <li><span class="flow-number" aria-hidden="true">03</span><strong>Save</strong><p>Bundle the notes and vectors into a small search index.</p></li>
+          </ol>
+        </section>
+        <div class="index-bridge"><span>Saved index</span><p>Reused for every question</p></div>
+        <section class="answer-flow" aria-labelledby="answer-title">
+          <div class="flow-heading"><h3 id="answer-title">Answer a question</h3><span>During a visit</span></div>
+          <ol class="answer-steps" role="list">
+            <li><span class="flow-number" aria-hidden="true">01</span><div><strong>Question to vector</strong><p>The Worker checks the request and rate limit, then embeds the question.</p></div></li>
+            <li><span class="flow-number" aria-hidden="true">02</span><div><strong>Find four relevant notes</strong><p>Compare the query with the saved vectors using cosine similarity. Keep the four closest notes.</p></div></li>
+            <li><span class="flow-number" aria-hidden="true">03</span><div><strong>Answer with evidence</strong><p>Workers AI receives those notes and streams a reply. The visitor can inspect the retrieved notes beneath it.</p></div></li>
+          </ol>
+        </section>
+        <p class="flow-footnote">Retrieval selects the evidence. Generation writes the answer. A relevant source still does not guarantee a correct reply.</p>
       </figure>
       <div id="built-content"></div>
     </section>

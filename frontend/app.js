@@ -33,7 +33,7 @@ function loadRoom() {
   roomStarted = true;
   const fallback = document.querySelector(".room-art");
   fallback.src = fallback.dataset.src;
-  import("./room.js?v=12").then(({ mountRoom }) => {
+  import("./room.js?v=15").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
@@ -338,7 +338,7 @@ async function renderProjects() {
   notice.textContent = "Loading projects...";
   retry.hidden = true;
   try {
-    const response = await fetch("data/projects.json", { signal: AbortSignal.timeout(12000) });
+    const response = await fetch("data/projects.json?v=15", { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Projects unavailable");
     const projects = await response.json();
     const list = document.createDocumentFragment();
@@ -371,6 +371,7 @@ async function renderProjects() {
         element.textContent = value;
         detail.append(element);
       }
+      if (project.file === "slice-discovery") mountSliceDemo(detail);
       for (const part of project.caseStudy || []) {
         if (!part.heading || !part.text) continue;
         const section = document.createElement("section");
@@ -388,13 +389,10 @@ async function renderProjects() {
         ask.className = "case-question";
         ask.textContent = "Ask about this project";
         ask.addEventListener("click", () => {
-          if (!input.value.trim() && !sending) input.value = `What are the main limitations of ${project.title}?`;
+          if (!input.value.trim() && !sending) input.value = project.question || `What are the main limitations of ${project.title}?`;
           updateInput();
         });
         detail.append(ask);
-      }
-      if (project.file === "slice-discovery") {
-        mountSliceDemo(detail);
       }
       detail.append(permalink);
       article.append(summary, detail);

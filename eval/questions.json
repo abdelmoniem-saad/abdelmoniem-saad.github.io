@@ -15,6 +15,9 @@
   {"question": "How does the site choose four notes without a vector database?", "expected_file": "other-projects/this-site.md"},
   {"question": "What happens when the free daily AI allowance is exhausted?", "expected_file": "other-projects/this-site.md"},
   {"question": "What was the outcome of the intersectional bias benchmark in Copenhagen?", "expected_file": "resume-projects/slice-discovery.md"},
+  {"question": "Why did overall error fall while the target group's error rose in the Census benchmark?", "expected_file": "resume-projects/slice-discovery.md"},
+  {"question": "Which subgroup search method still ranked the target first when the shortcut was weaker?", "expected_file": "resume-projects/slice-discovery.md"},
+  {"question": "Was the 40% score for younger part-time workers a real finding or an example on the website?", "expected_file": "resume-projects/slice-discovery.md"},
   {"question": "What is his Egyptian football game built with, and is it finished?", "expected_file": "resume-projects/egyptian-football.md"},
   {"question": "How did his RNA expression work connect to protein structure analysis?", "expected_file": "resume-projects/rna-protein-analysis.md"}
 ]

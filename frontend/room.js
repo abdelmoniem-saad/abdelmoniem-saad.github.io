@@ -177,7 +177,7 @@ export function mountRoom(canvas) {
   const pickDepth = gl.createRenderbuffer();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const palette = matchMedia("(prefers-color-scheme: dark)");
-  const positions = { room: [0, 1.433, 0, 10.6, 0], ask: [-1.65, 1.05, 0.4, 6.2, -0.55], projects: [-2.25, 1.4, -2.1, 5.7, -0.55], exchange: [1.65, 1.5, -2.2, 6.0, -0.55], built: [-1.65, 1.05, 0.4, 8, -0.55] };
+  const positions = { room: [0, 1.433, 0, 10.46, 0], ask: [-1.65, 1.05, 0.4, 6.2, -0.55], projects: [-2.25, 1.4, -2.1, 5.7, -0.55], exchange: [1.65, 1.5, -2.2, 6.0, -0.55], built: [-1.65, 1.05, 0.4, 8, -0.55] };
   let current = [...positions.room];
   let from = current;
   let target = current;

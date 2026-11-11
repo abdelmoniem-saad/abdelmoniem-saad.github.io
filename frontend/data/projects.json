@@ -5,7 +5,22 @@
     "category": "Research / UCPH, TRUSTMIND, LNN LAB",
     "dates": "April to June 2026",
     "tools": "Slice discovery, synthetic benchmarking, out-of-fold evaluation",
-    "summary": "Reviewed five slice discovery paradigms and designed a benchmark using 200,000 US Census records with injected intersectional bias. Search-based and brute-force methods recovered the injected bias exactly; a generative-model adaptation failed under out-of-fold evaluation."
+    "summary": "Can a model make fewer mistakes overall while getting worse for one group? I reviewed five approaches to slice discovery and designed a benchmark using 200,000 US Census records.",
+    "question": "Why did overall error fall while the target group's error rose in the Census benchmark?",
+    "caseStudy": [
+      {
+        "heading": "How the benchmark hid a failure",
+        "text": "The experiment kept the income labels and the train/test split fixed. It added one shortcut feature, then refit the classifier. In the stronger setting, the shortcut agreed with the label about 90% of the time for other records and 10% for the target: Black women in the 25 to 35 age bin. Planting the failure gave each search method a known group to find."
+      },
+      {
+        "heading": "Two error rates moved in opposite directions",
+        "text": "Across the test set, error fell from 18.1% to 8.13%. For the 188 records in the target group, it rose from 11.7% to 38.3%. The shortcut helped enough other predictions for the overall score to improve. These figures describe the synthetic intervention."
+      },
+      {
+        "heading": "What changed with a weaker shortcut?",
+        "text": "With the stronger signal, exhaustive search and SliceLine both ranked the exact group first. The tabular BGGN adaptation missed it in its first ten out-of-fold results. Reducing the agreement gap from 0.8 to 0.6 changed the ranking: exhaustive search still found the group first, SliceLine missed it in ten, and BGGN found it within ten. These comparisons use the saved evaluation tables from both runs."
+      }
+    ]
   },
   {
     "file": "egyptian-football",
