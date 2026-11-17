@@ -80,6 +80,12 @@ box([-3.45, 1.07, -0.45], [0.4, 0.08, 2.17], ivory);
 box([-2.25, 1.33, -2.32], [2.34, 2.66, 0.09], walnut, 1, 2);
 for (const x of [-3.42, -1.08]) box([x, 1.38, -2.14], [0.09, 2.76, 0.55], timber, 1, 2);
 for (const y of [0.16, 0.94, 1.72, 2.53]) box([-2.25, y, -2.12], [2.45, 0.085, 0.64], timber, 1, 2);
+export const featuredBook = [-1.82, 2.995, 0.68, 0.85];
+const [bookX, bookY, bookWidth, bookHeight] = featuredBook;
+box([bookX, bookY, -2.13], [bookWidth, bookHeight, 0.035], burgundy, 2, 5);
+box([bookX, bookY, -2.07], [bookWidth - 0.025, bookHeight - 0.025, 0.09], ivory, 0, 5);
+box([bookX, bookY, -2.01], [bookWidth, bookHeight, 0.035], burgundy, 10, 5);
+box([bookX - bookWidth / 2 + 0.01, bookY, -2.07], [0.03, bookHeight, 0.13], burgundy, 2, 5);
 const bookColors = [ivory, teal, burgundy, [0.66, 0.52, 0.39], [0.73, 0.72, 0.62], ink];
 for (let i = 0; i < 9; i++) {
   const height = 0.43 + (i % 3) * 0.085;
@@ -127,13 +133,19 @@ box([1.33, 0.68, 1.03], [0.41, 0.035, 0.31], ivory, 0, 0, 0.21);
 
 export const roomFrames = [[0.30, 2.02, 1.12, 1.42], [1.69, 2.25, 1.10, 0.88], [2.91, 1.81, 0.86, 1.18]];
 for (const [index, [x, y, width, height]] of roomFrames.entries()) {
-  box([x, y, -2.755], [width, height, 0.085], walnut, 1, 3);
-  box([x, y, -2.705], [width - 0.09, height - 0.09, 0.02], ivory, 0, 3);
-  box([x, y, -2.688], [width - 0.27, height - 0.28, 0.012], ivory, 5 + index, 3);
+  box([x, y, -2.755], [width, height, 0.085], walnut, 1, 6 + index);
+  box([x, y, -2.705], [width - 0.09, height - 0.09, 0.02], ivory, 0, 6 + index);
+  box([x, y, -2.688], [width - 0.27, height - 0.28, 0.012], ivory, 5 + index, 6 + index);
 }
 box([1.62, 0.59, -2.25], [3.1, 0.1, 0.63], timber, 1, 3);
 for (const x of [0.24, 3.0]) box([x, 0.28, -2.25], [0.07, 0.56, 0.43], walnut, 1, 3);
-for (let i = 0; i < 3; i++) box([0.45, 0.69 + i * 0.07, -2.23], [0.52, 0.055, 0.37], bookColors[i], 0, 3);
+box([0.95, 0.663, -2.22], [1.09, 0.042, 0.59], burgundy, 2, 4);
+for (const x of [0.69, 1.21]) {
+  box([x, 0.702, -2.22], [0.496, 0.064, 0.54], ivory, 0, 4);
+  box([x, 0.738, -2.23], [0.37, 0.013, 0.37], plaster, 0, 4);
+}
+box([0.69, 0.747, -2.23], [0.25, 0.012, 0.34], ivory, 8, 4);
+box([1.21, 0.747, -2.23], [0.34, 0.012, 0.25], ivory, 9, 4);
 cylinder([2.68, 0.83, -2.21], 0.14, 0.4, ivory, 0, 3, 0.09);
 
 cylinder([3.15, 0.34, -0.56], 0.28, 0.62, [0.65, 0.53, 0.40], 0, 0, 0.38);

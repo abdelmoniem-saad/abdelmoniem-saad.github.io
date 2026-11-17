@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=15">
-  <script src="app.js?v=15" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=20">
+  <script src="app.js?v=20" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,13 +24,18 @@
   <main id="main" tabindex="-1">
     <div class="room-stage" aria-label="Explore the room">
       <div class="room-scene">
-        <img class="room-art" data-src="room.svg" alt="" width="1200" height="800">
-        <noscript><img class="room-art" src="room.svg" alt="" width="1200" height="800"></noscript>
+        <img class="room-art" data-src="room.svg?v=20" alt="" width="1200" height="800">
+        <noscript><img class="room-art" src="room.svg?v=20" alt="" width="1200" height="800"></noscript>
         <canvas id="room-canvas" aria-hidden="true"></canvas>
+        <a class="wall-print wall-print-left" hidden><img alt="" loading="lazy"></a>
+        <a class="wall-print wall-print-center" hidden><img alt="" loading="lazy"></a>
+        <a class="wall-print wall-print-right" hidden><img alt="" loading="lazy"></a>
         <p class="room-loading" role="status">Loading the room. You can use the navigation above.</p>
         <a class="room-object object-laptop" href="#/ask" aria-label="Open laptop: ask about Abdelmoniem"><span class="object-number" aria-hidden="true">01<span class="object-plus">+</span></span><span class="object-label">The laptop<span>Ask a question</span></span></a>
         <a class="room-object object-projects" href="#/projects" aria-label="Open project shelf"><span class="object-number" aria-hidden="true">02<span class="object-plus">+</span></span><span class="object-label">The bookshelf<span>Projects &amp; research</span></span></a>
+        <a class="room-object book-hotspot" href="#/projects/slice-discovery" aria-label="Featured book: Finding intersectional unfairness"><span class="book-tooltip">How can overall error fall while one group's error rises?</span></a>
         <a class="room-object object-gallery" href="#/exchange" aria-label="Open gallery wall"><span class="object-number" aria-hidden="true">03<span class="object-plus">+</span></span><span class="object-label">The gallery<span>Lake Como &amp; Prague</span></span></a>
+        <a class="room-object object-album" href="#/exchange/album" aria-label="Open photo album"><span class="object-number" aria-hidden="true">04<span class="object-plus">+</span></span><span class="object-label">Photo album<span>Turn the pages</span></span></a>
       </div>
     </div>
     <section data-view="room" class="room-introduction">
@@ -42,8 +47,10 @@
       <p class="room-instruction">Choose a numbered marker or an object to take a closer look.</p>
       <div class="reading-introduction" hidden>
         <p>Explore the work, photographs, and project notes at your own pace.</p>
+        <a href="#/projects/slice-discovery">Read the featured study on intersectional unfairness</a>
         <a href="#/projects">Explore projects</a>
         <a href="#/exchange">Browse photographs</a>
+        <a href="#/exchange/album" class="album-reading-link">Open photo album</a>
         <a href="#/ask">Ask about the work</a>
       </div>
     </section>
@@ -103,16 +110,43 @@
       <h1 tabindex="-1">Projects &amp; research</h1>
         <p class="section-note">From the resume and collected reports. Ask about the methods, findings, and limitations.</p>
       <div id="project-list"></div>
+      <template id="yahtzee-hand">
+        <section class="yahtzee-hand" aria-labelledby="yahtzee-hand-title">
+          <h3 id="yahtzee-hand-title">Which dice would you keep?</h3>
+          <p>It's your first roll. Select any dice to keep for the next roll.</p>
+          <div class="yahtzee-dice" role="group" aria-label="Dice to keep"></div>
+          <output class="yahtzee-selection" aria-live="polite">Keeping no dice.</output>
+          <button class="yahtzee-compare" type="button" aria-expanded="false" aria-controls="yahtzee-comparison">Compare my choice</button>
+          <div id="yahtzee-comparison" hidden>
+            <h4 tabindex="-1"></h4>
+            <table>
+              <caption>Mean game score across the study's strategy combinations</caption>
+              <thead><tr><th scope="col">Reroll rule</th><th scope="col">Dice kept</th><th scope="col">Mean points</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">High Value</th><td>5, 5</td><td>165.95</td></tr>
+                <tr><th scope="row">Straight Focus</th><td>2, 3, 4, 5</td><td>133.13</td></tr>
+              </tbody>
+            </table>
+            <p>High Value keeps the pair of fives. Straight Focus keeps four consecutive values and can use either five. The means describe complete games played with each rule.</p>
+          </div>
+        </section>
+      </template>
       <p id="projects-status" class="load-status" role="status"></p>
       <button id="projects-retry" class="retry-load" type="button" hidden>Retry projects</button>
     </section>
     <section data-view="exchange" hidden>
-      <p class="eyebrow">03 / The gallery wall</p>
+      <p class="eyebrow" id="exchange-label">03 / The gallery wall</p>
       <h1 tabindex="-1" id="exchange-title">Photographs</h1>
       <div id="exchange-note"></div>
+      <a id="gallery-mode" class="gallery-mode" href="#/exchange/album" hidden>Open photo album</a>
       <p id="gallery-status" class="load-status" role="status"></p>
       <button id="gallery-retry" class="retry-load" type="button" hidden>Retry gallery</button>
       <div id="exchange-content"></div>
+      <div id="album-controls" class="album-controls" hidden>
+        <button type="button" id="album-previous">Previous page</button>
+        <span id="album-page" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="album-next">Next page</button>
+      </div>
     </section>
     </div>
   </main>

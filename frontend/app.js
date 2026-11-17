@@ -1,7 +1,8 @@
 import { BACKEND_URL } from "./config.js";
-import { renderBuilt } from "./built.js?v=10";
-import { loadGallery } from "./gallery.js?v=11";
+import { renderBuilt } from "./built.js?v=17";
+import { loadGallery, readGallery } from "./gallery.js?v=20";
 import { mountSliceDemo } from "./slice-demo.js?v=13";
+import { mountYahtzeeHand } from "./yahtzee-demo.js?v=20";
 
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
@@ -33,9 +34,23 @@ function loadRoom() {
   roomStarted = true;
   const fallback = document.querySelector(".room-art");
   fallback.src = fallback.dataset.src;
-  import("./room.js?v=15").then(({ mountRoom }) => {
+  const framePhotos = readGallery("data/exchange.json").then(manifest => {
+    const photos = manifest.groups.flatMap(group => group.photos);
+    const portraits = photos.filter(photo => photo.h > photo.w);
+    const selected = [portraits[0], photos.find(photo => photo.w >= photo.h), portraits[1]];
+    for (const [index, link] of document.querySelectorAll(".wall-print").entries()) {
+      const photo = selected[index];
+      if (!photo) continue;
+      link.href = `#/exchange/photo/${photo.file}`;
+      link.setAttribute("aria-label", `Open framed photo: ${photo.alt}`);
+      link.querySelector("img").src = `photos/exchange/thumb/${photo.file}.webp`;
+      link.hidden = false;
+    }
+    return selected;
+  }).catch(() => []);
+  import("./room.js?v=20").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
-    if (!mountRoom(roomCanvas)) roomCanvas.parentElement.classList.add("room-fallback");
+    if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
 }
 loadRoom();
@@ -75,6 +90,10 @@ function route() {
   }
   const panel = document.querySelector(".focus-panel");
   if (previousRoute && previousRoute !== location.hash) scrollPositions.set(previousRoute, [panel.scrollTop, window.scrollY]);
+  if (location.hash.startsWith("#/exchange/photo/") && ["", "#/", "#/room"].includes(previousRoute)) {
+    window.history.replaceState({ ...window.history.state, roomFrame: true }, "");
+  }
+  if (!location.hash.startsWith("#/exchange/photo/")) exchange?.syncPhoto();
   previousRoute = location.hash;
   const requested = location.hash.slice(2).split("/")[0] || "room";
   const active = ["room", "ask", "projects", "built", "exchange"].includes(requested) ? requested : "room";
@@ -256,7 +275,7 @@ input.addEventListener("keydown", event => {
   }
 });
 window.addEventListener("hashchange", route);
-for (const object of document.querySelectorAll(".room-object")) object.addEventListener("click", () => { lastObject = object; });
+for (const object of document.querySelectorAll(".room-object, .wall-print")) object.addEventListener("click", () => { lastObject = object; });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !document.querySelector("dialog[open]") && document.body.dataset.focus !== "room") location.hash = "/room";
 });
@@ -308,7 +327,18 @@ async function loadSite() {
 }
 
 async function renderExchange() {
-  if (exchange) return exchange.render();
+  const album = location.hash === "#/exchange/album";
+  document.querySelector("#exchange-label").textContent = album ? "04 / The gallery bench" : "03 / The gallery wall";
+  const heading = document.querySelector("#exchange-title");
+  heading.textContent = album ? "Photo album" : exchange?.title || "Photographs";
+  document.title = [site.name, heading.textContent].filter(Boolean).join(" | ");
+  if (exchange) {
+    exchange.render(album);
+    const file = location.hash.match(/^#\/exchange\/photo\/(.+)$/)?.[1];
+    const found = exchange.syncPhoto(file);
+    document.querySelector("#gallery-status").textContent = found ? "" : "This photograph is unavailable. You can browse the other prints.";
+    return;
+  }
   if (galleryLoading) return;
   galleryLoading = true;
   const notice = document.querySelector("#gallery-status");
@@ -316,14 +346,13 @@ async function renderExchange() {
   notice.textContent = "Loading gallery...";
   retry.hidden = true;
   try {
-    exchange = await loadGallery("data/exchange.json", document.querySelector("#exchange-content"), document.querySelector("#exchange-title"));
+    exchange = await loadGallery("data/exchange.json", document.querySelector("#exchange-content"));
     document.querySelector("#exchange-nav").hidden = !exchange.visible;
     document.querySelector(".object-gallery").hidden = !exchange.visible;
-    if (document.body.dataset.focus === "exchange") {
-      exchange.render();
-      document.title = [site.name, document.querySelector("#exchange-title").textContent || "Gallery"].filter(Boolean).join(" | ");
-    }
+    document.querySelector(".object-album").hidden = !exchange.hasPhotos;
+    document.querySelector(".album-reading-link").hidden = !exchange.hasPhotos;
     notice.textContent = "";
+    if (document.body.dataset.focus === "exchange") renderExchange();
   } catch {
     notice.textContent = "The gallery could not load. Please try again.";
     retry.hidden = false;
@@ -338,7 +367,7 @@ async function renderProjects() {
   notice.textContent = "Loading projects...";
   retry.hidden = true;
   try {
-    const response = await fetch("data/projects.json?v=15", { signal: AbortSignal.timeout(12000) });
+    const response = await fetch("data/projects.json?v=20", { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Projects unavailable");
     const projects = await response.json();
     const list = document.createDocumentFragment();
@@ -355,6 +384,18 @@ async function renderProjects() {
       const heading = document.createElement("h2");
       heading.textContent = project.title;
       summary.append(number, heading);
+      if (project.file === "slice-discovery") {
+        article.classList.add("featured-study");
+        const cover = document.createElement("img");
+        cover.src = "fairness-cover.svg";
+        cover.alt = "How can overall error fall while one group's error rises?";
+        cover.width = 240;
+        cover.height = 300;
+        const action = document.createElement("span");
+        action.className = "featured-action";
+        action.textContent = "Open the case study";
+        summary.append(cover, action);
+      }
       summary.addEventListener("click", event => {
         event.preventDefault();
         location.hash = article.open ? "/projects" : `/projects/${project.file}`;
@@ -372,6 +413,7 @@ async function renderProjects() {
         detail.append(element);
       }
       if (project.file === "slice-discovery") mountSliceDemo(detail);
+      if (project.file === "yahtzee") mountYahtzeeHand(detail);
       for (const part of project.caseStudy || []) {
         if (!part.heading || !part.text) continue;
         const section = document.createElement("section");

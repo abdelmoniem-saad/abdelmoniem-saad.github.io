@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames } from "./room-geometry.js?v=12";
+import { roomVertices, roomFrames, featuredBook } from "./room-geometry.js?v=20";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -19,7 +19,7 @@ function cameraMatrix(eye, target, span, aspect, shift = 0) {
   return multiply(new Float32Array([2 / span, 0, 0, 0, 0, 2 * aspect / span, 0, 0, 0, 0, -2 / 80, 0, shift, 0, -1, 1]), view);
 }
 
-export function mountRoom(canvas) {
+export function mountRoom(canvas, framePhotos) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
   if (!gl) return;
   const program = gl.createProgram();
@@ -54,6 +54,8 @@ export function mountRoom(canvas) {
     flat in float vMaterial;
     flat in float vDestination;
     uniform sampler2D uDepth;
+    uniform sampler2D uBookCover;
+    uniform vec4 uBookBounds;
     uniform sampler2D uPhotos[3];
     uniform vec4 uFrames[3];
     uniform vec3 uPhotoRatios;
@@ -81,10 +83,19 @@ export function mountRoom(canvas) {
         return;
       }
       vec3 pigment = vColor;
-      if (vMaterial > 4.5 && normal.z > 0.5) {
-        int index = int(vMaterial) - 5;
+      bool albumPrint = vMaterial > 7.5;
+      if (vMaterial > 9.5 && normal.z > 0.5) {
+        vec2 uv = (vPosition.xy - uBookBounds.xy) / uBookBounds.zw + 0.5;
+        pigment = texture(uBookCover, uv).rgb;
+      } else if (vMaterial > 4.5 && vMaterial < 9.5 && (albumPrint ? normal.y : normal.z) > 0.5) {
+        int index = int(vMaterial) - (albumPrint ? 8 : 5);
         vec4 frame = uFrames[index];
-        vec2 uv = (vPosition.xy - frame.xy) / frame.zw;
+        vec2 surface = vPosition.xy;
+        if (albumPrint) {
+          frame = index == 0 ? vec4(0.69, 2.23, 0.25, 0.34) : vec4(1.21, 2.23, 0.34, 0.25);
+          surface = vec2(vPosition.x, -vPosition.z);
+        }
+        vec2 uv = (surface - frame.xy) / frame.zw;
         float aspect = frame.z / frame.w;
         float ratio = uPhotoRatios[index];
         if (ratio > aspect) uv.y *= ratio / aspect;
@@ -148,6 +159,15 @@ export function mountRoom(canvas) {
   gl.uniform1iv(uniforms["uPhotos[0]"], [1, 2, 3]);
   gl.uniform4fv(uniforms["uFrames[0]"], roomFrames.flatMap(([x, y, width, height]) => [x, y, width - 0.27, height - 0.28]));
   gl.uniform3fv(uniforms.uPhotoRatios, [1, 1, 1]);
+  const coverTexture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE4);
+  gl.bindTexture(gl.TEXTURE_2D, coverTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([74, 4, 4, 255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(gl.getUniformLocation(program, "uBookCover"), 4);
+  gl.uniform4fv(gl.getUniformLocation(program, "uBookBounds"), featuredBook);
   gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.DEPTH_TEST);
   const depthTexture = gl.createTexture();
@@ -177,7 +197,7 @@ export function mountRoom(canvas) {
   const pickDepth = gl.createRenderbuffer();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const palette = matchMedia("(prefers-color-scheme: dark)");
-  const positions = { room: [0, 1.433, 0, 10.46, 0], ask: [-1.65, 1.05, 0.4, 6.2, -0.55], projects: [-2.25, 1.4, -2.1, 5.7, -0.55], exchange: [1.65, 1.5, -2.2, 6.0, -0.55], built: [-1.65, 1.05, 0.4, 8, -0.55] };
+  const positions = { room: [0, 1.433, 0, 10.46, 0], ask: [-1.65, 1.05, 0.4, 6.2, -0.55], projects: [-2.25, 2.12, -2.1, 6.4, -0.55], exchange: [1.65, 1.5, -2.2, 6.0, -0.55], album: [0.95, 0.85, -2.15, 3.6, -0.55], built: [-1.65, 1.05, 0.4, 8, -0.55] };
   let current = [...positions.room];
   let from = current;
   let target = current;
@@ -235,7 +255,7 @@ export function mountRoom(canvas) {
 
   function focusRoom() {
     from = [...current];
-    target = positions[location.hash.slice(2).split("/")[0]] || positions.room;
+    target = location.hash === "#/exchange/album" ? positions.album : positions[location.hash.slice(2).split("/")[0]] || positions.room;
     start = performance.now();
     hover = 0;
     canvas.dataset.interactive = "false";
@@ -258,8 +278,10 @@ export function mountRoom(canvas) {
   }
 
   canvas.addEventListener("click", event => {
-    const destination = ["", "ask", "projects", "exchange"][pick(event)];
-    if (destination && !document.querySelector(`.room-object[href="#/${destination}"]`).hidden) location.hash = `/${destination}`;
+    const id = pick(event);
+    const destination = ["", "ask", "projects", "exchange", "exchange/album", "projects/slice-discovery"][id];
+    const link = id >= 6 ? document.querySelectorAll(".wall-print")[id - 6] : destination && document.querySelector(`.room-object[href="#/${destination}"]`);
+    if (link && !link.hidden) link.click();
   });
   canvas.addEventListener("pointermove", event => {
     if (event.pointerType !== "mouse" || frame) return;
@@ -286,16 +308,24 @@ export function mountRoom(canvas) {
     else focusRoom();
   });
   focusRoom();
+  const coverImage = new Image();
+  coverImage.addEventListener("load", () => {
+    if (lost) return;
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, coverTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, coverImage);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
+    if (!frame) frame = requestAnimationFrame(draw);
+  });
+  coverImage.src = "fairness-cover.svg";
   async function loadFramePhotos() {
     try {
-      const response = await fetch("data/exchange.json", { signal: AbortSignal.timeout(12000) });
-      if (!response.ok) return;
-      const gallery = await response.json();
-      if (lost) return;
-      const photos = (gallery.groups || []).flatMap(group => group.photos || []).filter(photo => /^[a-z0-9-]+$/.test(photo.file) && photo.w > 0 && photo.h > 0 && photo.alt);
-      const portraits = photos.filter(photo => photo.w < photo.h);
-      const landscape = photos.find(photo => photo.w >= photo.h);
-      const selected = [portraits[0], landscape, portraits[1]];
+      const selected = await framePhotos;
+      if (lost || !selected.length) return;
       gl.uniform3fv(uniforms.uPhotoRatios, selected.map(photo => photo ? photo.w / photo.h : 1));
       await Promise.all(selected.map(async (photo, index) => {
         if (!photo) return;

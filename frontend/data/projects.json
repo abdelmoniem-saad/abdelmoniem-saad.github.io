@@ -17,8 +17,12 @@
         "text": "Across the test set, error fell from 18.1% to 8.13%. For the 188 records in the target group, it rose from 11.7% to 38.3%. The shortcut helped enough other predictions for the overall score to improve. These figures describe the synthetic intervention."
       },
       {
+        "heading": "Why leave a group out?",
+        "text": "One method, a tabular adaptation of BGGN, learned to score groups by the drop in balanced accuracy. When it trained and scored on the same 55 groups, the planted target came first. In a second check, each group received a score from a model trained on the other 54. The target fell to 22nd. I use that second ranking here because it tests whether the method could recognize a group whose measured drop it had never seen."
+      },
+      {
         "heading": "What changed with a weaker shortcut?",
-        "text": "With the stronger signal, exhaustive search and SliceLine both ranked the exact group first. The tabular BGGN adaptation missed it in its first ten out-of-fold results. Reducing the agreement gap from 0.8 to 0.6 changed the ranking: exhaustive search still found the group first, SliceLine missed it in ten, and BGGN found it within ten. These comparisons use the saved evaluation tables from both runs."
+        "text": "With the stronger signal, exhaustive search and SliceLine both ranked the exact group first. With the agreement gap reduced from 0.8 to 0.6, exhaustive search still found it first, SliceLine missed it in ten, and BGGN recovered it between sixth and tenth. An investigator who could inspect only five groups would have found the target with exhaustive search alone in the weaker run."
       }
     ]
   },
@@ -52,7 +56,22 @@
     "category": "Simulation & statistics",
     "dates": "September to December 2025",
     "tools": "Python, NumPy, Pandas, Streamlit, Plotly, ANOVA",
-    "summary": "Coauthored a simulation of 900,000 games across 450 heuristic combinations. Reroll rules accounted for about 80% of variation in this experiment; the best combination averaged 176.18 points. The report also describes a Streamlit dashboard for exploring strategies."
+    "summary": "Which matters more in Yahtzee: the dice you keep or the box you score? I coauthored a simulation study that played out both decisions over complete games.",
+    "question": "Why did the Yahtzee study play 2,000 games per strategy, and which decision mattered most?",
+    "caseStudy": [
+      {
+        "heading": "From one roll to 450 strategies",
+        "text": "We crossed five reroll rules with six ways to choose a scoring box, five risk settings and three scoring priorities. That gave us 450 combinations to compare over complete 13-turn games."
+      },
+      {
+        "heading": "How many games does a comparison need?",
+        "text": "A single game can swing by dozens of points. With a score standard deviation around 35, averaging 2,000 games brings the estimated standard error of a strategy mean to about 0.78 points. That gave us a way to compare gaps of a few points at a manageable cost. Each combination got the same number of games."
+      },
+      {
+        "heading": "The decision that mattered most",
+        "text": "Across combinations, the High Value reroll rule averaged 165.95 points and the straight-chasing rule averaged 133.13. Grouping strategies by reroll rule accounted for about 80% of the variation in strategy means in our comparison. The best full combination averaged 176.18, but reached 200 points in only 25.5% of its games. Even a good rule leaves plenty to chance."
+      }
+    ]
   },
   {
     "file": "life-expectancy",
@@ -60,31 +79,24 @@
     "category": "Statistical modeling",
     "dates": "September to December 2025",
     "tools": "R, regression, Principal Component Regression, ANOVA",
-    "summary": "Coauthored a regression study of WHO country-year data. The final report gives adjusted R-squared of 0.883 and residual standard error of 3.22 years after reducing 2,928 cleaned records to 2,912. Explored transformations, interactions, and Principal Component Regression. These are fitted-model results, not held-out prediction accuracy.",
+    "summary": "I coauthored a regression study using WHO data across 193 countries. One question shaped the analysis: should the model assume that an extra year of schooling has the same association with life expectancy in every country?",
+    "question": "Why keep all 19 principal components in the life expectancy study, and what does that choice cost?",
     "caseStudy": [
       {
-        "heading": "The question",
-        "text": "Which measured health and socioeconomic factors are associated with life expectancy? This coauthored coursework used WHO data covering 193 countries from 2000 to 2015. The aim was to examine associations, not establish causes."
-      },
-      {
-        "heading": "From data to a model",
-        "text": "The raw data contained 2,938 country-year records. Removing missing response or adult-mortality values left 2,928. Other numeric missing values were median-imputed. The analysis then explored multiple regression, log transformations of seven skewed predictors, interaction terms, and influence diagnostics. Removing 16 influential observations left 2,912 records."
+        "heading": "Let the relationship vary",
+        "text": "We started with 2,938 country-year records from 2000 to 2015. Dropping rows with missing life expectancy or adult mortality left 2,928. In one model, we let the schooling slope vary by development status and the HIV slope by continent. Those terms, together with two other interactions, improved the fit over the additive model in the report's F-test."
       },
       {
         "heading": "Why consider principal components?",
-        "text": "Severe multicollinearity motivated Principal Component Regression: the interaction model had variance inflation factors above 200,000 and a condition number around 1,449. All 19 numeric components were retained alongside categorical and interaction terms, so this was not a compact component selection. Ridge regression and LASSO were proposed next steps, not completed comparisons."
+        "text": "After removing 16 influential observations, some variance inflation factors exceeded 200,000. That made individual coefficients hard to interpret. We expressed the 19 numeric predictors as principal components and kept all 19 alongside the categories and interactions. Keeping every component preserves the numeric information, but each component combines several measurements. Its coefficient is harder to explain in terms of schooling or income alone."
       },
       {
         "heading": "What the results mean",
-        "text": "The report gives adjusted R-squared of 0.883 and residual standard error of 3.22 years. These describe the fitted model. They are not held-out prediction accuracy or a measured error on unseen countries."
+        "text": "On the final 2,912 records, adjusted R-squared was 0.883 and residual standard error was 3.22 years. Both describe fit to the observations used for the model. To estimate how far a prediction might miss in a new country, we would need to evaluate on countries held out of fitting."
       },
       {
         "heading": "What remains unresolved",
-        "text": "Country-year records were treated as independent rather than modeled with country effects. Median imputation and continent aggregation lose information. Formal normality and heteroscedasticity tests also report small p-values, so the report does not establish that every assumption passed. A panel model is another proposed next step."
-      },
-      {
-        "heading": "Source and contribution",
-        "text": "Based on the supplied December 2025 MACT 4231 report and dataset explanation. This is a team study; the available material does not separate individual contributions. The results have not been independently rerun from the original code."
+        "text": "A country appears in the dataset across multiple years, yet we treated each observation as independent. A model with country effects was one proposed follow-up. Grouping countries by continent and filling missing numeric values with medians also loses detail. These limits matter when interpreting the associations."
       }
     ]
   },

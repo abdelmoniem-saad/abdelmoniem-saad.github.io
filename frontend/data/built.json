@@ -1,5 +1,5 @@
 {
-  "summary": "I am building this student project with AI coding assistance. The room is the interface; Ask retrieves evidence. These are my choices and the alternatives.",
+  "summary": "The room is the interface. When someone asks a question, the laptop searches my project notes for evidence.",
   "decisions": [
     {
       "area": "1. Start with evidence",
@@ -59,5 +59,13 @@
     "Retrieving the right source does not guarantee a correct answer. This small evaluation is authored from the same collection, not an independent benchmark."
   ],
   "evalNote": "Each question names one expected source. Hit rate measures whether that source appears among the first 1, 3, or 4 results. It does not measure answer accuracy, citation quality, or refusal behavior. These are English questions; Arabic retrieval has not been evaluated here.",
+  "visitorCheck": {
+    "method": "On November 17, 2026, I tested eight questions on the live laptop. A simulated reader saw the project titles and wrote the questions before seeing the notes or answers. One question was a follow-up. I opened the retrieved notes and checked what each reply claimed.",
+    "findings": [
+      "The relevant note came first on six of seven turns that had one. On the penguin question it came second, and the answer still gave the correct result: zero training error rose to 2.10% when each penguin was held out in turn.",
+      "Ask said the football notes did not list player controls. It also acknowledged that the notes did not say who I saw at my first concert.",
+      "The Yahtzee follow-up kept the thread but blurred a statistic. Reroll choice explained about 80% of the variation across strategy averages. The reply called it variation in scores, which could easily be read as a claim about individual games."
+    ]
+  },
   "repoUrl": "https://github.com/abdelmoniem-saad/abdelmoniem-saad.github.io"
 }

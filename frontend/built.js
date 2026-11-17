@@ -71,6 +71,21 @@ export async function renderBuilt() {
       container.append(note);
     }
   }
+  if (built.visitorCheck?.findings?.length) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = "Questions in a visitor's words";
+    const method = document.createElement("p");
+    method.textContent = built.visitorCheck.method;
+    const list = document.createElement("ul");
+    for (const finding of built.visitorCheck.findings) {
+      const item = document.createElement("li");
+      item.textContent = finding;
+      list.append(item);
+    }
+    section.append(heading, method, list);
+    container.append(section);
+  }
   const stack = (built.stack || []).filter(item => item.part && item.tool);
   if (stack.length) {
     const heading = document.createElement("h2");
