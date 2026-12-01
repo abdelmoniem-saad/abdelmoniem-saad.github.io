@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=23">
   <script src="app.js?v=20" type="module"></script>
 </head>
 <body data-focus="room">
@@ -79,6 +79,36 @@
       <p id="built-summary" hidden></p>
       <p id="built-status" class="load-status" role="status"></p>
       <button id="built-retry" class="retry-load" type="button" hidden>Retry build notes</button>
+      <section class="ask-replay" aria-labelledby="replay-title">
+        <header>
+          <p id="replay-title">Inside one Ask answer</p>
+          <h2 class="replay-question">How did you check whether a model with a perfect training score would still do well on <strong>new data?</strong></h2>
+          <p>A simulated reader's question, saved from the live Ask test on <time datetime="2026-11-17">17 November 2026</time>.</p>
+        </header>
+        <details>
+          <summary>See the four retrieved notes</summary>
+          <ol class="replay-ranking">
+            <li>How reliable is a model's reasoning?</li>
+            <li><strong>Penguin species classification: FLDA and multinomial regression</strong></li>
+            <li>Finding intersectional unfairness</li>
+            <li>Distributed in-memory machine learning</li>
+          </ol>
+          <p>The search put the reasoning project first. The figures in the reply came from the second note.</p>
+        </details>
+        <details>
+          <summary>Read the original reply</summary>
+          <blockquote>Abdelmoniem examined this issue through cross-validation in the <strong>Penguin species classification</strong> project. The analysis compared Fisher's Linear Discriminant Analysis (FLDA) and multinomial logistic regression, using leave-one-out cross-validation to assess generalization. While FLDA achieved 1.20% internal error and 1.50% leave-one-out error, multinomial regression had zero internal error but 2.10% leave-one-out error. This demonstrated that a perfect fit to training data (zero internal error) does not guarantee strong performance on unseen data, as the leave-one-out error was higher. The project highlighted the importance of validation methods beyond training-set accuracy. Would you like further details about the cross-validation approach or other projects?</blockquote>
+        </details>
+        <details>
+          <summary>Check the numbers against the source</summary>
+          <figure class="replay-evidence">
+            <figcaption>From the penguin classification note, ranked second</figcaption>
+            <blockquote>FLDA had a reported internal error of 1.20% and leave-one-out cross-validation error of 1.50%. <mark>Multinomial regression had zero internal error but a higher leave-one-out error of 2.10%.</mark></blockquote>
+          </figure>
+          <p>Each penguin took a turn as the held-out observation. That 2.10% measures error within the original dataset. Performance on a separately collected dataset is still unknown.</p>
+          <a href="#/projects/penguin-classification">Open the penguin study</a>
+        </details>
+      </section>
       <figure class="architecture" aria-labelledby="architecture-title">
         <figcaption>
           <h2 id="architecture-title">From notes to an answer</h2>

@@ -157,6 +157,25 @@ textarea:focus { border-color: var(--accent); outline-offset: 3px; }
 .project-detail p { margin: 0 0 1rem; font-size: .84rem; }
 .project-detail p:first-child { color: var(--accent); font-size: .6rem; text-transform: uppercase; letter-spacing: .07em; }
 .project-detail p:nth-child(2), .project-detail p:last-child { color: var(--muted); font-size: .72rem; }
+.ask-replay { margin: 1.8rem 0 2.5rem; border: 1px solid var(--line); border-radius: var(--panel-radius); padding: clamp(1rem, 3vw, 1.6rem); background: var(--background); color: var(--text); }
+.ask-replay header { margin-bottom: 1.35rem; }
+.ask-replay #replay-title { margin: 0 0 .85rem; font-size: .72rem; font-weight: 600; color: var(--accent); }
+.ask-replay .replay-question { max-width: 34ch; margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 1.95rem); line-height: 1.15; text-wrap: balance; }
+.replay-question strong { color: var(--emphasis); }
+.ask-replay header p, .replay-evidence figcaption { font-size: .76rem; color: var(--muted); }
+.ask-replay header p { margin: .85rem 0 0; }
+.ask-replay blockquote { margin: 0; }
+.ask-replay details { border-top: 1px solid var(--line); font-size: .86rem; }
+.ask-replay summary { padding: .75rem .1rem; color: var(--accent); font-weight: 600; cursor: pointer; }
+.ask-replay details[open] { padding-bottom: .9rem; }
+.ask-replay details > p { margin: .65rem 0 .25rem; }
+.replay-ranking { margin: .15rem 0; padding-left: 1.6rem; }
+.replay-ranking li { padding: .2rem 0 .2rem .3rem; }
+.replay-ranking li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.replay-evidence { margin: .15rem 0 .75rem; padding: .85rem 1rem; border-radius: var(--radius); background: var(--surface); }
+.replay-evidence figcaption { margin-bottom: .45rem; }
+.replay-evidence mark { background: var(--tint); color: var(--text); font-weight: 600; }
+.ask-replay details > a { display: inline-block; margin-top: .5rem; }
 .architecture { margin: 2rem 0 2.5rem; container-type: inline-size; }
 .architecture figcaption { margin-bottom: 1.4rem; }
 .architecture figcaption h2 { color: var(--text); margin: 0 0 .5rem; font-size: 1.65rem; }
