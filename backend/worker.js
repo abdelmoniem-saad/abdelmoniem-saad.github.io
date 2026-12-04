@@ -130,13 +130,14 @@ export default {
         };
       });
       const context = chunks.map(chunk => Object.entries(chunk.metadata).map(([key, value]) => `${key}: ${value}`).join("\n") + "\n" + chunk.text).join("\n\n");
-      const upstream = await env.AI.run("@cf/qwen/qwen3-30b-a3b-fp8", {
+      const upstream = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           ...body.history,
           { role: "user", content: `Retrieved evidence:\n${context}\n\nQuestion: ${body.message}` }
         ],
         stream: true,
+        chat_template_kwargs: { enable_thinking: false },
         max_tokens: 768,
         temperature: 0
       });

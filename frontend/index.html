@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=23">
-  <script src="app.js?v=20" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=25">
+  <script src="app.js?v=25" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,12 +39,10 @@
       </div>
     </div>
     <section data-view="room" class="room-introduction">
-      <p class="eyebrow">A personal space</p>
       <h1 tabindex="-1">A little room.<br><em>A wider world.</em></h1>
       <p id="intro" class="intro" hidden></p>
       <p id="site-status" class="load-status" role="status"></p>
       <button id="site-retry" class="retry-load" type="button" hidden>Retry introduction</button>
-      <p class="room-instruction">Choose a numbered marker or an object to take a closer look.</p>
       <div class="reading-introduction" hidden>
         <p>Explore the work, photographs, and project notes at your own pace.</p>
         <a href="#/projects/slice-discovery">Read the featured study on intersectional unfairness</a>
@@ -54,7 +52,7 @@
         <a href="#/ask">Ask about the work</a>
       </div>
     </section>
-    <div class="room-caption" aria-hidden="true"><span>Explore at your own pace</span></div>
+    <p class="room-instruction">Choose a numbered marker or an object to take a closer look.</p>
     <div class="focus-panel" hidden>
       <a class="back-room" href="#/room">Back to room <kbd>Esc</kbd></a>
       <section data-view="ask" class="ask-view" hidden>
@@ -65,7 +63,7 @@
         <div id="suggestions" class="suggestions" hidden></div>
         <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
         <p id="waiting" role="status" hidden></p>
-        <a id="build-link" class="build-link" href="#/built">How it was built</a>
+        <a class="saved-answer-link" href="#/built/saved-answer">How Ask works, illustrated with a saved answer</a>
         <form id="chat-form">
           <label for="message">Your question</label>
           <textarea id="message" name="message" maxlength="500" rows="2" placeholder="What would you like to know?" required></textarea>
@@ -82,7 +80,7 @@
       <section class="ask-replay" aria-labelledby="replay-title">
         <header>
           <p id="replay-title">Inside one Ask answer</p>
-          <h2 class="replay-question">How did you check whether a model with a perfect training score would still do well on <strong>new data?</strong></h2>
+          <h2 class="replay-question" tabindex="-1">How did you check whether a model with a perfect training score would still do well on <strong>new data?</strong></h2>
           <p>A simulated reader's question, saved from the live Ask test on <time datetime="2026-11-17">17 November 2026</time>.</p>
         </header>
         <details>

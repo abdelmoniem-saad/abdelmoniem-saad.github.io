@@ -123,7 +123,12 @@ function route() {
   if (active === "projects" && projectsLoaded) showProject();
   const saved = scrollPositions.get(location.hash);
   const destinationHash = location.hash;
-  if (saved) requestAnimationFrame(() => {
+  if (destinationHash === "#/built/saved-answer") requestAnimationFrame(() => {
+    if (destinationHash !== location.hash) return;
+    document.querySelector(".replay-question").focus({ preventScroll: true });
+    document.querySelector(".ask-replay").scrollIntoView({ block: "start" });
+  });
+  else if (saved) requestAnimationFrame(() => {
     if (destinationHash !== location.hash) return;
     panel.scrollTop = saved[0];
     window.scrollTo(0, saved[1]);
@@ -192,7 +197,7 @@ form.addEventListener("submit", async event => {
       signal: controller.signal
     });
     if (!response.ok) {
-      const explanations = { 400: "Please shorten your question and try again.", 429: "Please wait before sending another question.", 502: "The answer could not be completed. Please try again.", 503: "AI is temporarily unavailable. You can still browse the site." };
+      const explanations = { 400: "Please shorten your question and try again.", 429: "Please wait before sending another question.", 502: "Ask could not finish this answer.", 503: "Ask is temporarily unavailable." };
       throw new Error(explanations[response.status] || "The request could not be completed.");
     }
     if (!response.body || !response.headers.get("Content-Type")?.startsWith("text/plain")) throw new Error("The answer could not be read.");
@@ -298,7 +303,6 @@ async function loadSite() {
   setText("#site-name", site.name);
   if (site.name && !document.title.startsWith(`${site.name} | `)) document.title = `${site.name} | ${document.title}`;
   setText("#intro", site.intro);
-  setText("#build-link", site.buildLinkText);
   setText("#footer-build-link", site.buildLinkText);
   setText("#logging-notice", site.loggingNotice);
   for (const name of ["resume", "github", "linkedin"]) {

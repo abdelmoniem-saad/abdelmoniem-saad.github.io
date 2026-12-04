@@ -6,7 +6,7 @@ tier: primary
 
 # How this personal website was built
 
-I am building this student project with AI coding assistance. The room is the interface; Ask retrieves evidence. These are my choices and the alternatives.
+The room is the interface. When someone asks a question, the laptop searches my project notes for evidence.
 
 ## 1. Start with evidence
 
@@ -26,7 +26,7 @@ I prepare document vectors ahead of time. At question time, I embed the query an
 
 ## 5. Generate, then check
 
-Qwen3 30B A3B FP8 receives the selected notes and streams an answer. I ask it to admit missing information. Alternatives considered: Llama 3.3 70B, compared in three small trial cases. Reason: Qwen used less of the free allowance with no observed answer-quality disadvantage in those cases. That is a smoke check, not a general model ranking. I test source retrieval separately below.
+I originally compared Qwen3 30B and Llama 3.3 70B in three small trials. Qwen used less of the free allowance in those trials. Cloudflare retired that Qwen generation model on November 20, 2026. On December 4 I tested Gemma 4 26B locally using the existing Qwen embedding model. Switching off thinking mode let Gemma stream an answer within the existing 768-token limit.
 
 ## 6. Fit the free setup
 
@@ -34,8 +34,12 @@ Plain HTML, CSS, and JavaScript, with GitHub Pages and a Cloudflare Worker as th
 
 ## Limits and evaluation
 
-Only curated notes are searchable. Missing figures, notebooks, and unverified report claims are not silently filled in. Workers AI Free shares 10,000 neurons per day across indexing and answers. Exhausting the allowance stops AI requests; there is no paid fallback. Public notes are processed by Cloudflare. Prompt instructions do not make private information safe to publish. Retrieving the right source does not guarantee a correct answer. This small evaluation is authored from the same collection, not an independent benchmark.
+Only curated public notes go to Cloudflare. Workers AI Free shares a daily allowance of 10,000 neurons across indexing and answers. Requests stop when it runs out.
 
-Each question names one expected source. Hit rate measures whether that source appears among the first 1, 3, or 4 results. It does not measure answer accuracy, citation quality, or refusal behavior. These are English questions; Arabic retrieval has not been evaluated here.
+The retrieval check uses 21 authored English questions. It counts how often the expected note ranks in the top one, three or four. Arabic retrieval is untested.
 
-Source: the implemented local website and recorded design decisions, summarized with AI assistance at Abdelmoniem's request on November 2, 2026. The first person in this build explanation is editorial copy for the owner, not the chat assistant claiming to be him.
+On November 17, 2026, a simulated reader supplied eight questions before seeing the notes. On the live site, the relevant note ranked first on six turns and second on one. The eighth asked for an undocumented personal detail and Ask admitted the gap. The penguin reply used the second-ranked note correctly. The Yahtzee follow-up kept the topic but described variation across strategy averages as variation in scores. Getting the right source still leaves room for a misleading answer.
+
+In the first local Gemma trial, the Yahtzee follow-up still said “variation in scores.” I asked the model to name what was averaged and switched off thinking mode. On the repeat it identified variation across strategy means and gave the High Value and Straight Focus averages correctly. This was one conversation with revised notes.
+
+Source: the website implementation, recorded design decisions, live answer review and local follow-up check.

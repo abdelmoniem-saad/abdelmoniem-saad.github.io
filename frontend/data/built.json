@@ -27,9 +27,9 @@
     },
     {
       "area": "5. Generate, then check",
-      "chose": "Qwen3 30B A3B FP8 receives the selected notes and streams an answer. I ask it to admit missing information.",
-      "rejected": "Llama 3.3 70B, compared in three small trial cases.",
-      "why": "Qwen used less of the free allowance with no observed answer-quality disadvantage in those cases. That is a smoke check, not a general model ranking. I test source retrieval separately below."
+      "chose": "I first used Qwen3 30B. When Cloudflare retired it, I tested Gemma 4 26B with the same search index.",
+      "rejected": "My original three trials also included Llama 3.3 70B. Qwen used less of the free allowance in those trials.",
+      "why": "Gemma streamed the answer within my existing length limit with its thinking mode switched off. I checked the wording against the study."
     },
     {
       "area": "6. Fit the free setup",
@@ -64,7 +64,8 @@
     "findings": [
       "The relevant note came first on six of seven turns that had one. On the penguin question it came second, and the answer still gave the correct result: zero training error rose to 2.10% when each penguin was held out in turn.",
       "Ask said the football notes did not list player controls. It also acknowledged that the notes did not say who I saw at my first concert.",
-      "The Yahtzee follow-up kept the thread but blurred a statistic. Reroll choice explained about 80% of the variation across strategy averages. The reply called it variation in scores, which could easily be read as a claim about individual games."
+      "The Yahtzee follow-up kept the thread but blurred a statistic. Each of the 450 strategies played 2,000 games and got one average score. Reroll choice explained about 80% of the variation among those 450 averages.",
+      "On December 4 I repeated the conversation locally with Gemma. Its first trial said “variation in scores.” I asked it to name what was averaged and switched off thinking mode. On the repeat, it said “variation in strategy means” and gave the two reroll averages correctly."
     ]
   },
   "repoUrl": "https://github.com/abdelmoniem-saad/abdelmoniem-saad.github.io"
