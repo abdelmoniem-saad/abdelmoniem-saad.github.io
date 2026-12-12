@@ -48,7 +48,7 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=20").then(({ mountRoom }) => {
+  import("./room.js?v=28").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));

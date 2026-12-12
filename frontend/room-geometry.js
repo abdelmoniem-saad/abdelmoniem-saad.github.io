@@ -45,7 +45,7 @@ function cylinder(center, radius, height, color, material = 0, destination = 0, 
   }
 }
 
-function ellipsoid(center, scale, color, destination = 0) {
+function ellipsoid(center, scale, color, destination = 0, material = 0) {
   for (let row = 0; row < 8; row++) for (let column = 0; column < 16; column++) {
     const points = [];
     for (const [u, v] of [[0, 0], [0, 1], [1, 1], [1, 0]]) {
@@ -57,25 +57,55 @@ function ellipsoid(center, scale, color, destination = 0) {
       const point = points[index];
       const normal = point.map((value, axis) => value / scale[axis]);
       const length = Math.hypot(...normal);
-      vertices.push(...point.map((value, axis) => center[axis] + value * scale[axis]), ...normal.map(value => value / length), ...color, 0, destination);
+      vertices.push(...point.map((value, axis) => center[axis] + value * scale[axis]), ...normal.map(value => value / length), ...color, material, destination);
     }
   }
 }
 
-cylinder([0, -0.27, 0], 4.88, 0.4, ivory, 0, 0, 4.88, 128);
-cylinder([0, -0.055, 0], 4.73, 0.045, [0.66, 0.52, 0.37], 1, 0, 4.73, 128);
-box([0, 1.65, -2.9], [7.5, 3.3, 0.18], plaster);
-box([-3.75, 1.65, -0.17], [0.18, 3.3, 5.65], [0.67, 0.72, 0.66]);
-box([0, 0.09, -2.78], [7.5, 0.17, 0.075], ivory);
-box([-3.63, 0.09, -0.17], [0.075, 0.17, 5.65], ivory);
-box([0, 3.32, -2.9], [7.58, 0.08, 0.25], ivory);
-box([-3.75, 3.32, -0.17], [0.25, 0.08, 5.75], ivory);
+const enamel = [0.045, 0.32, 0.32];
+const porcelain = [0.96, 0.90, 0.77];
+const honey = [0.82, 0.60, 0.33];
 
-box([-3.64, 2.02, -0.45], [0.09, 1.9, 2.0], walnut, 1);
-box([-3.57, 2.02, -0.45], [0.08, 1.7, 1.8], [0.79, 0.86, 0.82], 3);
-box([-3.5, 2.02, -0.45], [0.09, 1.8, 0.055], ivory);
-box([-3.5, 2.05, -0.45], [0.09, 0.055, 1.9], ivory);
-box([-3.45, 1.07, -0.45], [0.4, 0.08, 2.17], ivory);
+cylinder([0, -0.35, 0], 4.82, 0.2, walnut, 1, 0, 4.88, 160);
+cylinder([0, -0.238, 0], 4.88, 0.027, honey, 0, 0, 4.88, 160);
+cylinder([0, -0.15, 0], 4.88, 0.15, teal, 0, 0, 4.88, 160);
+cylinder([0, -0.072, 0], 4.88, 0.026, timber, 1, 0, 4.85, 160);
+cylinder([0, -0.055, 0], 4.8, 0.045, [0.73, 0.52, 0.34], 1, 0, 4.8, 160);
+box([0, 1.63, -2.9], [7.5, 3.34, 0.18], plaster);
+box([-3.75, 1.63, -0.17], [0.18, 3.34, 5.65], [0.22, 0.43, 0.42]);
+box([0, 0.39, -2.78], [7.5, 0.86, 0.07], teal);
+box([-3.63, 0.39, -0.17], [0.07, 0.86, 5.65], teal);
+for (let i = 0; i < 14; i++) {
+  box([-3.56 + i * 0.55, 0.44, -2.73], [0.045, 0.73, 0.035], enamel);
+  if (i < 11) box([-3.58, 0.44, 2.59 - i * 0.52], [0.035, 0.73, 0.045], enamel);
+}
+for (const [y, thickness, color] of [[0.035, 0.14, walnut], [0.795, 0.065, enamel], [0.85, 0.05, timber], [3.24, 0.085, walnut], [3.32, 0.082, timber]]) {
+  box([0, y, -2.85], [7.59, thickness, 0.32], color, 1);
+  box([-3.72, y, -0.17], [0.32, thickness, 5.74], color, 1);
+}
+box([3.72, 1.59, -2.87], [0.08, 3.33, 0.245], walnut, 1);
+box([-3.73, 1.59, 2.64], [0.245, 3.33, 0.08], walnut, 1);
+
+for (let i = 0; i < 64; i++) {
+  const start = i * Math.PI / 32;
+  const end = (i + 1) * Math.PI / 32;
+  const rim = [-3.65, -3.55].flatMap(x => [start, end].map(angle => [x, 2.36 + 0.353 * Math.sin(angle), 1.966 + 0.353 * Math.cos(angle)]));
+  const normal = [0, Math.sin(start), Math.cos(start)];
+  triangle([rim[0], rim[1], rim[2]], normal, brass, 0, 0);
+  triangle([rim[2], rim[1], rim[3]], normal, brass, 0, 0);
+  triangle([rim[2], rim[3], [-3.55, 2.36, 1.966]], [1, 0, 0], porcelain, 14, 0);
+}
+
+box([-3.64, 2.02, 0.06], [0.09, 2.14, 2.56], walnut, 1);
+box([-3.57, 2.02, 0.06], [0.08, 1.98, 2.4], porcelain, 11);
+for (const z of [-1.15, -0.34, 0.46, 1.27]) box([-3.50, 2.02, z], [0.13, 2.05, 0.048], ivory);
+for (const y of [1.04, 2.37, 3.0]) box([-3.5, y, 0.06], [0.13, 0.045, 2.47], ivory);
+box([-3.45, 1.0, 0.06], [0.44, 0.09, 2.74], timber, 1);
+for (let i = 0; i < 4; i++) box([-3.41, 3.04 - i * 0.084, 0.06], [0.12, 0.074, 2.64], [0.85, 0.72, 0.53], 2);
+for (const z of [1.19, -1.07]) box([-3.34, 2.92, z], [0.018, 0.342, 0.035], brass);
+box([-3.36, 2.47, 1.29], [0.012, 0.71, 0.012], ivory);
+cylinder([-3.36, 2.1, 1.29], 0.032, 0.092, brass, 0, 0, 0.016);
+
 
 box([-2.25, 1.33, -2.32], [2.34, 2.66, 0.09], walnut, 1, 2);
 for (const x of [-3.42, -1.08]) box([x, 1.38, -2.14], [0.09, 2.76, 0.55], timber, 1, 2);
@@ -87,11 +117,21 @@ box([bookX, bookY, -2.07], [bookWidth - 0.025, bookHeight - 0.025, 0.09], ivory,
 box([bookX, bookY, -2.01], [bookWidth, bookHeight, 0.035], burgundy, 10, 5);
 box([bookX - bookWidth / 2 + 0.01, bookY, -2.07], [0.03, bookHeight, 0.13], burgundy, 2, 5);
 const bookColors = [ivory, teal, burgundy, [0.66, 0.52, 0.39], [0.73, 0.72, 0.62], ink];
-for (let i = 0; i < 9; i++) {
-  const height = 0.43 + (i % 3) * 0.085;
-  const x = -3.19 + i * 0.21;
-  box([x, 1.77 + height / 2, -2.07], [0.15, height, 0.35], bookColors[i % 6], 0, 2);
-  box([x, 1.87, -1.889], [0.09, 0.012, 0.012], ivory, 0, 2);
+for (const [row, count] of [[1.77, 12], [2.575, 3]]) {
+  let edge = -3.303;
+  for (let i = 0; i < count; i++) {
+    const height = 0.412 + (i * 5 % 7) * 0.034;
+    const width = 0.109 + (i * 3 % 5) * 0.025;
+    const x = edge + width / 2;
+    const spine = -1.887 + 0.02 * Math.sin(i);
+    const cloth = bookColors[(i + (row > 2 ? 1 : 0)) % 6];
+    box([x, row + height / 2, spine - 0.175], [width, height, 0.35], cloth, 2, 2);
+    box([x, row + height + 0.002, spine - 0.187], [width - 0.032, 0.004, 0.294], ivory, 0, 2);
+    for (const offset of [0.055, height - 0.05, height - 0.12]) {
+      box([x, row + offset, spine + 0.003], [width * 0.78, offset === height - 0.12 ? 0.042 : 0.012, 0.008], i % 6 === 0 ? walnut : honey, 0, 2);
+    }
+    edge += width + 0.013;
+  }
 }
 for (let i = 0; i < 5; i++) box([-3.1 + i * 0.18, 1.22, -2.07], [0.13, 0.48 - i * 0.025, 0.35], bookColors[(i + 2) % 6], 0, 2);
 for (let i = 0; i < 3; i++) box([-1.59, 1.03 + i * 0.07, -2.05], [0.62, 0.055, 0.39], bookColors[i], 0, 2, 0.03 * i);
@@ -101,35 +141,71 @@ cylinder([-1.57, 0.39, -2.05], 0.17, 0.38, ivory, 0, 2, 0.12);
 cylinder([-1.57, 0.62, -2.05], 0.09, 0.12, ivory, 0, 2);
 
 box([-1.62, 1.12, 0.13], [2.75, 0.14, 1.28], walnut, 1, 1);
-for (const x of [-2.77, -0.47]) for (const z of [-0.37, 0.61]) box([x, 0.53, z], [0.085, 1.06, 0.085], ink, 0, 1);
-box([-1.62, 0.77, -0.38], [2.35, 0.1, 0.06], ink, 0, 1);
-box([-1.64, 1.21, 0.10], [0.88, 0.045, 0.62], [0.48, 0.52, 0.51], 0, 1);
-box([-1.64, 1.237, 0.05], [0.74, 0.012, 0.30], ink, 0, 1);
-box([-1.64, 1.24, 0.28], [0.24, 0.01, 0.12], [0.39, 0.43, 0.42], 0, 1);
-box([-1.64, 1.54, -0.185], [0.88, 0.63, 0.045], ink, 0, 1);
-box([-1.64, 1.55, -0.158], [0.79, 0.52, 0.01], [0.08, 0.22, 0.21], 3, 1);
-for (let i = 0; i < 4; i++) box([-1.78 + (i % 2) * 0.04, 1.69 - i * 0.065, -0.149], [0.32 + (i % 2) * 0.12, 0.014, 0.005], [0.48, 0.72, 0.66], 3, 1);
-box([-1.91, 1.43, -0.149], [0.014, 0.04, 0.005], ivory, 3, 1);
-cylinder([-0.63, 1.33, 0.29], 0.105, 0.24, ivory, 0, 1, 0.12);
-cylinder([-0.63, 1.454, 0.29], 0.092, 0.004, walnut, 0, 1);
-box([-2.51, 1.225, 0.34], [0.42, 0.07, 0.54], teal, 0, 1, -0.12);
-box([-2.52, 1.27, 0.34], [0.34, 0.018, 0.44], ivory, 0, 1, -0.12);
-cylinder([-2.65, 1.22, -0.28], 0.18, 0.06, brass, 0, 1);
-box([-2.65, 1.64, -0.28], [0.028, 0.84, 0.028], brass, 0, 1);
-cylinder([-2.65, 2.07, -0.28], 0.25, 0.24, teal, 0, 1, 0.11);
-cylinder([-2.65, 1.945, -0.28], 0.21, 0.012, [0.94, 0.83, 0.59], 3, 1);
+for (const x of [-2.77, -0.47]) for (const z of [-0.37, 0.61]) {
+  cylinder([x, 0.53, z], 0.044, 1.06, walnut, 1, 1, 0.078);
+  cylinder([x, 0.03, z], 0.046, 0.12, brass, 0, 1);
+}
+box([-1.62, 0.93, 0.13], [2.45, 0.24, 0.99], walnut, 1, 1);
+for (const x of [-2.23, -1.01]) {
+  box([x, 0.93, 0.66], [1.18, 0.19, 0.087], timber, 1, 1);
+  box([x, 0.94, 0.715], [0.22, 0.028, 0.04], honey, 0, 1);
+}
+box([-1.62, 1.10, 0.13], [2.76, 0.02, 1.29], timber, 1, 1);
+box([-1.61, 1.196, 0.13], [1.45, 0.012, 1.0], [0.15, 0.25, 0.23], 2, 1);
+box([-1.64, 1.223, 0.11], [1.06, 0.048, 0.72], [0.55, 0.56, 0.53], 0, 1);
+box([-1.64, 1.25, 0.04], [0.92, 0.008, 0.32], ink, 0, 1);
+for (let row = 0; row < 4; row++) for (let col = 0; col < 12; col++) {
+  box([-2.046 + col * 0.074, 1.26, -0.072 + row * 0.074], [0.063, 0.012, 0.06], [0.2, 0.23, 0.22], 0, 1);
+}
+box([-1.64, 1.25, 0.329], [0.31, 0.01, 0.17], [0.44, 0.48, 0.46], 0, 1);
+box([-1.64, 1.593, -0.24], [1.06, 0.72, 0.046], ink, 0, 1);
+box([-1.64, 1.598, -0.212], [0.975, 0.61, 0.012], [0.025, 0.19, 0.20], 3, 1);
+for (let i = 0; i < 6; i++) {
+  const width = [0.28, 0.59, 0.44, 0.32, 0.39, 0.28][i];
+  box([-2.05 + width / 2, 1.83 - i * 0.068, -0.20], [width, 0.015, 0.005], i === 0 ? honey : [0.55, 0.76, 0.70], 3, 1);
+}
+box([-2.04, 1.386, -0.2], [0.018, 0.045, 0.005], ivory, 3, 1);
+cylinder([-0.63, 1.2, 0.29], 0.165, 0.02, timber, 1, 1);
+cylinder([-0.63, 1.33, 0.29], 0.105, 0.24, porcelain, 0, 1, 0.12);
+cylinder([-0.63, 1.454, 0.29], 0.102, 0.005, [0.19, 0.09, 0.05], 0, 1);
+for (const y of [1.27, 1.398]) box([-0.484, y, 0.29], [0.122, 0.027, 0.032], porcelain, 0, 1);
+box([-0.43, 1.334, 0.29], [0.03, 0.14, 0.032], porcelain, 0, 1);
+box([-2.57, 1.225, 0.34], [0.45, 0.068, 0.56], burgundy, 2, 1, -0.16);
+box([-2.57, 1.27, 0.34], [0.40, 0.022, 0.52], ivory, 0, 1, -0.16);
+box([-2.56, 1.3, 0.36], [0.028, 0.028, 0.43], teal, 0, 1, -0.36);
+cylinder([-2.65, 1.22, -0.28], 0.165, 0.06, brass, 0, 1);
+cylinder([-2.65, 1.66, -0.28], 0.021, 0.84, honey, 0, 1);
+cylinder([-2.65, 2.07, -0.28], 0.29, 0.24, enamel, 0, 1, 0.10);
+cylinder([-2.65, 2.207, -0.28], 0.08, 0.045, honey, 0, 1);
+cylinder([-2.65, 1.95, -0.28], 0.299, 0.033, honey, 0, 1);
+ellipsoid([-2.65, 1.935, -0.28], [0.228, 0.08, 0.228], [1, 0.9, 0.65], 1, 3);
 
-cylinder([-1.56, 0.66, 1.44], 0.46, 0.15, teal, 2, 1);
-box([-1.56, 1.03, 1.83], [0.87, 0.65, 0.12], teal, 2, 1);
-for (const x of [-1.86, -1.26]) for (const z of [1.15, 1.73]) box([x, 0.29, z], [0.045, 0.58, 0.045], walnut, 1, 1);
-box([-1.56, 0.72, 1.87], [0.84, 0.05, 0.05], walnut, 1, 1);
+cylinder([-1.56, 0.59, 1.44], 0.44, 0.08, walnut, 1, 1);
+cylinder([-1.56, 0.68, 1.44], 0.456, 0.14, enamel, 2, 1, 0.438);
+for (const x of [-1.86, -1.26]) for (const z of [1.15, 1.73]) cylinder([x, 0.28, z], 0.032, 0.62, walnut, 1, 1, 0.05);
+for (let i = -10; i <= 10; i++) {
+  const a = i * 0.105;
+  const x = -1.56 + Math.sin(a) * 0.456;
+  const z = 1.44 + Math.cos(a) * 0.456;
+  if (i % 2 === 0) cylinder([x, 0.86, z], 0.021, 0.5, walnut, 1, 1);
+  box([x, 1.22, z], [0.055, 0.34, 0.09], enamel, 2, 1, a);
+  for (const y of [1.06, 1.39]) box([x, y, z], [0.055, 0.045, 0.099], timber, 1, 1, a);
+}
 
-cylinder([0.68, 0.012, 1.15], 1.65, 0.035, [0.69, 0.67, 0.55], 2, 0, 1.65, 96);
-cylinder([0.68, 0.034, 1.15], 1.51, 0.008, [0.74, 0.72, 0.61], 2, 0, 1.51, 96);
-cylinder([1.35, 0.55, 1.03], 0.64, 0.09, timber, 1);
-for (const angle of [0, 2.094, 4.188]) box([1.35 + Math.cos(angle) * 0.37, 0.27, 1.03 + Math.sin(angle) * 0.37], [0.055, 0.54, 0.055], walnut, 1);
-box([1.33, 0.63, 1.03], [0.45, 0.07, 0.34], teal, 0, 0, 0.21);
-box([1.33, 0.68, 1.03], [0.41, 0.035, 0.31], ivory, 0, 0, 0.21);
+cylinder([0.68, -0.005, 1.15], 1.79, 0.052, burgundy, 12, 0, 1.79, 128);
+cylinder([1.35, 0.55, 1.03], 0.64, 0.09, walnut, 1);
+cylinder([1.35, 0.592, 1.03], 0.645, 0.032, timber, 1);
+for (const angle of [0, 2.094, 4.188]) cylinder([1.35 + Math.cos(angle) * 0.37, 0.27, 1.03 + Math.sin(angle) * 0.37], 0.036, 0.5, walnut, 1, 0, 0.061);
+box([1.17, 0.65, 1.16], [0.52, 0.07, 0.36], burgundy, 2, 0, 0.21);
+box([1.17, 0.69, 1.16], [0.48, 0.035, 0.33], ivory, 0, 0, 0.21);
+box([1.17, 0.72, 1.16], [0.52, 0.03, 0.36], teal, 2, 0, 0.21);
+for (const [x, z, angle] of [[1.45, 0.79, 0.34], [1.65, 0.95, -0.52]]) {
+  box([x, 0.684, z], [0.15, 0.15, 0.15], porcelain, 0, 0, angle);
+  for (const offset of [-0.039, 0.039]) {
+    cylinder([x + offset, 0.76, z + offset * 0.45], 0.014, 0.004, ink);
+    ellipsoid([x + Math.sin(angle) * 0.076, 0.684 + offset, z + Math.cos(angle) * 0.076], [0.014, 0.014, 0.014], burgundy);
+  }
+}
 
 export const roomFrames = [[0.30, 2.02, 1.12, 1.42], [1.69, 2.25, 1.10, 0.88], [2.91, 1.81, 0.86, 1.18]];
 for (const [index, [x, y, width, height]] of roomFrames.entries()) {
@@ -148,17 +224,50 @@ box([0.69, 0.747, -2.23], [0.25, 0.012, 0.34], ivory, 8, 4);
 box([1.21, 0.747, -2.23], [0.34, 0.012, 0.25], ivory, 9, 4);
 cylinder([2.68, 0.83, -2.21], 0.14, 0.4, ivory, 0, 3, 0.09);
 
-cylinder([3.15, 0.34, -0.56], 0.28, 0.62, [0.65, 0.53, 0.40], 0, 0, 0.38);
-cylinder([3.15, 0.655, -0.56], 0.34, 0.012, [0.16, 0.14, 0.10]);
-box([3.15, 1.12, -0.56], [0.026, 1.0, 0.026], walnut);
-for (let i = 0; i < 7; i++) {
-  const angle = i * 2.4;
-  ellipsoid([3.15 + Math.cos(angle) * 0.27, 0.88 + i * 0.13, -0.56 + Math.sin(angle) * 0.25], [0.25, 0.12, 0.17], [0.25 + i * 0.014, 0.39 + i * 0.012, 0.28 + i * 0.008]);
+for (const [cx, cy, cz, scale] of [[3.88, -0.027, -0.59, 0.93], [-3.4, 1.05, 0.975, 0.35]]) {
+  cylinder([cx, cy + 0.33 * scale, cz], 0.276 * scale, 0.65 * scale, [0.77, 0.39, 0.245], 0, 0, 0.384 * scale);
+  cylinder([cx, cy + 0.625 * scale, cz], 0.40 * scale, 0.103 * scale, [0.85, 0.49, 0.32]);
+  cylinder([cx, cy + 0.68 * scale, cz], 0.35 * scale, 0.012 * scale, [0.19, 0.11, 0.07]);
+  for (let i = 0; i < 19; i++) {
+    const angle = i * 2.4;
+    const dx = Math.cos(angle);
+    const dz = Math.sin(angle);
+    const height = 0.66 + i * 0.062;
+    const spread = 0.8 - i * 0.029;
+    const green = [0.14 + (i % 6) * 0.037, 0.33 + (i % 7) * 0.032, 0.23 + (i % 5) * 0.02];
+    let previous;
+    for (let j = 0; j <= 12; j++) {
+      const t = j / 12;
+      const breadth = Math.sin(Math.max(0, (t - 0.25) / 0.75) * Math.PI);
+      const radius = spread * t * t;
+      const x = cx + dx * radius * scale;
+      const y = cy + (0.64 + height * Math.sin(t * 1.97) - spread * t ** 4 * 0.48) * scale;
+      const z = cz + dz * radius * scale;
+      const strip = [-1, 0, 1].map(side => {
+        const w = (0.009 + breadth * 0.14) * scale * side;
+        return [x - dz * w, y - Math.abs(w) * 0.48, z + dx * w];
+      });
+      if (previous) for (const side of [0, 2]) {
+        const pitch = 1.97 * height * Math.cos(1.97 * t) - spread * t ** 3 * 1.92;
+        const tilt = 0.35 * (side - 1);
+        const normal = [-dx * pitch - dz * tilt, 2 * spread * t, -dz * pitch + dx * tilt];
+        triangle([previous[1], previous[side], strip[side]], normal, green, 0, 0);
+        triangle([previous[1], strip[side], strip[1]], normal, green, 0, 0);
+      }
+      previous = strip;
+    }
+  }
 }
 
-box([-0.3, 3.97, -1.05], [0.017, 0.9, 0.017], ink);
-cylinder([-0.3, 3.44, -1.05], 0.43, 0.32, [0.71, 0.60, 0.42], 2, 0, 0.24, 64);
-cylinder([-0.3, 3.27, -1.05], 0.35, 0.015, [0.96, 0.85, 0.65], 3);
+box([-0.4, 3.08, -2.76], [0.16, 0.22, 0.095], walnut, 1);
+box([-0.4, 3.12, -2.43], [0.045, 0.045, 0.70], honey);
+cylinder([-0.4, 2.94, -2.105], 0.012, 0.36, ink);
+cylinder([-0.4, 2.78, -2.105], 0.064, 0.12, brass);
+for (let i = 0; i < 12; i++) {
+  const radius = 0.329 * Math.sin((i + 1.8) / 14.6 * Math.PI) ** 0.73;
+  cylinder([-0.4, 2.72 - i * 0.045, -2.105], radius, 0.047, [1, 0.84, 0.57], 13, 0, radius - 0.018);
+}
+cylinder([-0.4, 2.21, -2.105], 0.15, 0.035, brass);
 
 box([0, -0.49, 0], [200, 0.02, 200], ivory, 4);
 

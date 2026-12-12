@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=25">
-  <script src="app.js?v=25" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=30">
+  <script src="app.js?v=28" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -52,7 +52,6 @@
         <a href="#/ask">Ask about the work</a>
       </div>
     </section>
-    <p class="room-instruction">Choose a numbered marker or an object to take a closer look.</p>
     <div class="focus-panel" hidden>
       <a class="back-room" href="#/room">Back to room <kbd>Esc</kbd></a>
       <section data-view="ask" class="ask-view" hidden>
@@ -66,7 +65,7 @@
         <a class="saved-answer-link" href="#/built/saved-answer">How Ask works, illustrated with a saved answer</a>
         <form id="chat-form">
           <label for="message">Your question</label>
-          <textarea id="message" name="message" maxlength="500" rows="2" placeholder="What would you like to know?" required></textarea>
+          <textarea id="message" aria-describedby="logging-notice" name="message" maxlength="500" rows="2" placeholder="What would you like to know?" required></textarea>
           <div class="form-actions"><span class="input-hint">Enter to send. Shift + Enter for a new line.</span><span id="character-count" hidden></span><button id="stop-answer" type="button" hidden>Stop</button><button id="send" type="submit" disabled>Send</button></div>
         </form>
       </div>
@@ -179,6 +178,7 @@
     </div>
   </main>
   <footer>
+    <p class="room-instruction">Choose a numbered marker or an object to take a closer look.</p>
     <div class="footer-links">
       <a id="resume-link" hidden>Resume</a><a id="github-link" hidden>GitHub</a><a id="linkedin-link" hidden>LinkedIn</a>
       <a id="footer-build-link" href="#/built">How it was built</a>
