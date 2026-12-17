@@ -4,11 +4,13 @@
   "groups": [
     {
       "name": "Lake Como",
+      "illustration": "lake",
       "dates": "",
       "blurb": "Italy",
       "photos": [
         {
           "file": "dsc-0621",
+          "scene": "On the shore",
           "alt": "Portrait on the shore of Lake Como, Italy, with a ferry and mountains behind.",
           "caption": "Lake Como, Italy",
           "w": 1063,
@@ -17,6 +19,7 @@
         },
         {
           "file": "dsc-0975",
+          "scene": "On the water",
           "alt": "Portrait on a boat on Lake Como, Italy, with mountains across the water.",
           "caption": "Lake Como, Italy",
           "w": 1063,
@@ -27,11 +30,13 @@
     },
     {
       "name": "Prague",
+      "illustration": "prague",
       "dates": "",
       "blurb": "",
       "photos": [
         {
           "file": "dsc-0973",
+          "scene": "After dark",
           "alt": "Portrait in Prague at night, in front of an illuminated historic building.",
           "caption": "Prague",
           "w": 1600,

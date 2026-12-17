@@ -1,6 +1,6 @@
 import { BACKEND_URL } from "./config.js";
 import { renderBuilt } from "./built.js?v=17";
-import { loadGallery, readGallery } from "./gallery.js?v=20";
+import { loadGallery, readGallery } from "./gallery.js?v=21";
 import { mountSliceDemo } from "./slice-demo.js?v=14";
 import { mountYahtzeeHand } from "./yahtzee-demo.js?v=21";
 import { mountPenguinStudy } from "./penguin-study.js?v=2";
@@ -49,7 +49,7 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=29").then(({ mountRoom }) => {
+  import("./room.js?v=32").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
@@ -91,8 +91,8 @@ function route() {
   }
   const panel = document.querySelector(".focus-panel");
   if (previousRoute && previousRoute !== location.hash) scrollPositions.set(previousRoute, [panel.scrollTop, window.scrollY]);
-  if (location.hash.startsWith("#/exchange/photo/") && ["", "#/", "#/room"].includes(previousRoute)) {
-    window.history.replaceState({ ...window.history.state, roomFrame: true }, "");
+  if (location.hash.startsWith("#/exchange/photo/") && ["", "#/", "#/room", "#/exchange", "#/exchange/album"].includes(previousRoute)) {
+    window.history.replaceState({ ...window.history.state, photoSource: previousRoute || "#/room" }, "");
   }
   if (!location.hash.startsWith("#/exchange/photo/")) exchange?.syncPhoto();
   previousRoute = location.hash;
@@ -354,14 +354,14 @@ async function loadSite() {
 }
 
 async function renderExchange() {
-  const album = location.hash === "#/exchange/album";
+  const file = location.hash.match(/^#\/exchange\/photo\/(.+)$/)?.[1];
+  const album = (file ? window.history.state?.photoSource : location.hash) === "#/exchange/album";
   document.querySelector("#exchange-label").textContent = album ? "04 / The gallery bench" : "03 / The gallery wall";
   const heading = document.querySelector("#exchange-title");
   heading.textContent = album ? "Photo album" : exchange?.title || "Photographs";
   document.title = [site.name, heading.textContent].filter(Boolean).join(" | ");
   if (exchange) {
     exchange.render(album);
-    const file = location.hash.match(/^#\/exchange\/photo\/(.+)$/)?.[1];
     const found = exchange.syncPhoto(file);
     document.querySelector("#gallery-status").textContent = found ? "" : "This photograph is unavailable. You can browse the other prints.";
     return;

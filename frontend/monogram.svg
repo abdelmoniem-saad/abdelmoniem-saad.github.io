@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56" width="64" height="56">
+  <defs>
+    <mask id="weave">
+      <rect width="64" height="56" fill="white"/>
+      <path d="M28 22C31 28 40 30 46 34" stroke="black" stroke-width="10" fill="none"/>
+    </mask>
+  </defs>
+  <g fill="#4a0404">
+    <path mask="url(#weave)" d="M1 50C5 49 7 48 9 43L25 3H28L45 45Q47 49 51 49V51H32V49Q39 49 37 44L32 32Q25 29 16 33L12 44Q10 49 18 49V51H1ZM17 30Q24 27 31 29L24 12Z" fill-rule="evenodd"/>
+    <path d="M57 8L58 19H56C54 12 50 9 44 9C38 9 35 12 35 16C35 21 40 23 47 26C55 29 61 33 61 41C61 49 54 54 44 54C36 54 29 51 23 46C20 43 18 42 15 42C18 38 23 38 27 42C33 48 37 51 44 51C51 51 55 48 55 43C55 38 51 36 43 33C35 30 29 26 29 19C29 11 36 6 44 6C50 6 53 9 57 8Z"/>
+  </g>
+</svg>

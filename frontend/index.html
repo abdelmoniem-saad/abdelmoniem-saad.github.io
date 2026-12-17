@@ -6,8 +6,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=33">
-  <script src="app.js?v=30" type="module"></script>
+  <link rel="icon" href="monogram.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=38">
+  <script src="app.js?v=34" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +39,9 @@
         <a class="room-object book-hotspot yahtzee-book" href="#/projects/yahtzee" aria-label="900,000 games of Yahtzee"><span class="book-tooltip">Which dice would you keep?</span></a>
         <a class="room-object object-gallery" href="#/exchange" aria-label="Open gallery wall"><span class="object-number" aria-hidden="true">03<span class="object-plus">+</span></span><span class="object-label">The gallery<span>Lake Como &amp; Prague</span></span></a>
         <a class="room-object object-album" href="#/exchange/album" aria-label="Open photo album"><span class="object-number" aria-hidden="true">04<span class="object-plus">+</span></span><span class="object-label">Photo album<span>Turn the pages</span></span></a>
+        <button type="button" class="room-switch wall-clock" aria-label="Change the time of day"><span>Change the time of day</span></button>
+        <button type="button" class="room-switch desk-light" aria-label="Desk lamp" aria-pressed="true"><span>Desk lamp</span></button>
+        <button type="button" class="room-switch pendant-light" aria-label="Hanging lamp" aria-pressed="true"><span>Hanging lamp</span></button>
       </div>
     </div>
     <section data-view="room" class="room-introduction">
@@ -216,21 +220,42 @@
       <button id="projects-retry" class="retry-load" type="button" hidden>Retry projects</button>
     </section>
     <section data-view="exchange" hidden>
-      <p class="eyebrow" id="exchange-label">03 / The gallery wall</p>
+      <div class="gallery-heading">
+        <p class="eyebrow" id="exchange-label">03 / The gallery wall</p>
+        <a id="gallery-mode" class="gallery-mode" href="#/exchange/album" hidden>Open photo album</a>
+      </div>
       <h1 tabindex="-1" id="exchange-title">Photographs</h1>
-      <div id="exchange-note"></div>
-      <a id="gallery-mode" class="gallery-mode" href="#/exchange/album" hidden>Open photo album</a>
       <p id="gallery-status" class="load-status" role="status"></p>
       <button id="gallery-retry" class="retry-load" type="button" hidden>Retry gallery</button>
       <div id="exchange-content"></div>
+      <p class="album-empty" hidden>There are no photos in the album yet.</p>
       <div id="album-controls" class="album-controls" hidden>
-        <button type="button" id="album-previous">Previous page</button>
+        <button type="button" id="album-previous" aria-label="Previous page">Previous</button>
         <span id="album-page" aria-live="polite" aria-atomic="true"></span>
-        <button type="button" id="album-next">Next page</button>
+        <button type="button" id="album-next" aria-label="Next page">Next</button>
       </div>
     </section>
     </div>
   </main>
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <div class="viewer-heading">
+      <span id="photo-number" aria-live="polite" aria-atomic="true"></span>
+      <button type="button" class="lightbox-close" autofocus>Close</button>
+    </div>
+    <div class="lightbox-frame"></div>
+    <div class="viewer-notice">
+      <p class="photo-status" role="status"></p>
+      <button type="button" id="photo-retry" hidden>Retry photo</button>
+    </div>
+    <div class="lightbox-controls">
+      <button type="button" id="photo-previous" aria-label="Previous photo">Previous</button>
+      <div class="viewer-caption" aria-live="polite" aria-atomic="true">
+        <span id="photo-scene"></span>
+        <span id="photo-place"></span>
+      </div>
+      <button type="button" id="photo-next" aria-label="Next photo">Next</button>
+    </div>
+  </dialog>
   <footer>
     <p class="room-instruction">Choose a numbered marker or an object to take a closer look.</p>
     <div class="footer-links">

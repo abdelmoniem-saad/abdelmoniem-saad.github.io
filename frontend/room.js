@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=28";
+import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=29";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -31,6 +31,7 @@ export function mountRoom(canvas, framePhotos) {
     in float aDestination;
     uniform mat4 uCamera;
     uniform mat4 uLight;
+    uniform float uSwing;
     out vec3 vPosition;
     out vec3 vNormal;
     out vec3 vColor;
@@ -40,11 +41,17 @@ export function mountRoom(canvas, framePhotos) {
     void main() {
       vPosition = aPosition;
       vNormal = aNormal;
+      if (aDestination == 13.0) {
+        vec2 hook = vec2(-0.4, 3.12);
+        mat2 turn = mat2(cos(uSwing), sin(uSwing), -sin(uSwing), cos(uSwing));
+        vPosition.xy = hook + turn * (aPosition.xy - hook);
+        vNormal.xy = turn * aNormal.xy;
+      }
       vColor = aColor;
       vMaterial = aMaterial;
       vDestination = aDestination;
       vShadow = uLight * vec4(aPosition, 1.0);
-      gl_Position = uCamera * vec4(aPosition, 1.0);
+      gl_Position = uCamera * vec4(vPosition, 1.0);
     }`], [gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float;
     in vec3 vPosition;
@@ -61,6 +68,10 @@ export function mountRoom(canvas, framePhotos) {
     uniform vec3 uPhotoRatios;
     uniform int uMode;
     uniform float uHover;
+    uniform vec4 uHands;
+    uniform vec2 uSun;
+    uniform vec2 uLamps;
+    uniform float uSwing;
     float noise(vec2 point) {
       vec3 p = fract(point.xyx * 0.1031);
       p += dot(p, p.yzx + 33.33);
@@ -84,12 +95,27 @@ export function mountRoom(canvas, framePhotos) {
         color = vec4(vec3(0.18, 0.09, 0.042) * opacity, opacity);
         return;
       }
+      float day = smoothstep(-0.22, 0.27, uSun.y);
+      float highSun = smoothstep(0.02, 0.85, uSun.y);
+      float twilight = 1.0 - smoothstep(0.01, 0.47, abs(uSun.y));
       if (vMaterial == 11.0) {
         vec2 pane = vec2(0.06 - p.z, p.y - 1.03);
-        float sun = length(pane - vec2(-0.76, 1.04));
-        vec3 sky = mix(vec3(1.0, 0.77, 0.49), vec3(0.54, 0.78, 0.78), smoothstep(0.55, 1.9, pane.y));
-        sky += vec3(0.22, 0.22, 0.15) * exp(-sun * 2.1);
-        sky = mix(sky, vec3(1.0, 1.0, 0.86), 1.0 - smoothstep(0.145, 0.16, sun));
+        float sun = length(pane - vec2(0.79 * uSun.x, 0.95 + 1.1 * uSun.y));
+        vec2 moon = pane - vec2(-0.225 * uSun.x, 1.48 - 0.06 * uSun.y);
+        float altitude = smoothstep(0.55, 1.85, pane.y);
+        vec3 blue = mix(vec3(0.91, 0.89, 0.73), vec3(0.37, 0.71, 0.78), altitude);
+        vec3 dusk = mix(vec3(1.0, 0.60, 0.32), vec3(0.49, 0.41, 0.55), altitude);
+        vec3 night = mix(vec3(0.19, 0.34, 0.40), vec3(0.028, 0.095, 0.17), altitude);
+        vec2 cell = pane * 8.0;
+        float star = noise(floor(cell));
+        night += 0.78 * step(0.90, star) * (1.0 - smoothstep(0.035, 0.125, length(fract(cell) - vec2(star * 0.5, fract(star * 7.0)))));
+        night += vec3(0.18, 0.23, 0.27) * exp(-length(moon) * 4.0);
+        float crescent = (1.0 - smoothstep(0.119, 0.134, length(moon))) * smoothstep(0.099, 0.113, length(moon - vec2(0.06, 0.042)));
+        night = mix(night, vec3(1.0, 0.94, 0.75), crescent);
+        vec3 sky = mix(night, blue, day);
+        sky = mix(sky, dusk, twilight * 0.90);
+        sky += vec3(0.46, 0.34, 0.16) * exp(-sun * 2.4) * day;
+        sky = mix(sky, vec3(1.0, 0.99, 0.8), day * (1.0 - smoothstep(0.143, 0.16, sun)));
         for (int i = 0; i < 3; i++) {
           float layer = float(i);
           float column = floor((pane.x - layer) * (9.5 - 2.8 * layer));
@@ -103,14 +129,22 @@ export function mountRoom(canvas, framePhotos) {
             roof = max(roof, 0.59 + sqrt(max(0.0, 0.031 - pow(abs(pane.x + 0.027), 2.0))));
           }
           vec3 haze = mix(vec3(0.87, 0.69, 0.51), vec3(0.38, 0.47, 0.46), layer * 0.46);
-          sky = mix(sky, haze, 1.0 - smoothstep(roof - 0.009, roof + 0.009, pane.y));
+          haze += vec3(-0.13, 0.08, 0.19) * highSun;
+          vec3 building = mix(vec3(0.112, 0.196, 0.254) - layer * 0.042, haze, day);
+          vec2 windows = pane * vec2(14.0, 11.0) + 4.3 * layer;
+          float lighted = step(0.76, noise(floor(windows))) * (1.0 - day);
+          lighted *= 1.0 - smoothstep(0.12, 0.34, length((fract(windows) - 0.5) * vec2(1.18, 1.0)));
+          building += vec3(0.94, 0.59, 0.22) * lighted * smoothstep(0.02, 0.11, roof - pane.y);
+          sky = mix(sky, building, 1.0 - smoothstep(roof - 0.009, roof + 0.009, pane.y));
         }
-        color = vec4(sky + vec3(0.18, 0.13, 0.055) * exp(-sun * 1.6) + grain * 0.019, 1.0);
+        color = vec4(sky + vec3(0.18, 0.13, 0.055) * day * exp(-sun * 1.6) + grain * 0.019, 1.0);
         return;
       }
       if (vMaterial == 13.0) {
         float glow = 1.0 - smoothstep(0.0, 0.39, abs(p.y - 2.44));
-        color = vec4(vColor * (0.92 + normal.x * 0.05) + vec3(0.28, 0.13, 0.07) * glow + grain * 0.047, 1.0);
+        vec3 paper = mix(vec3(0.31, 0.36, 0.41), vec3(0.82, 0.77, 0.65), day) * (0.94 + normal.y * 0.15 - normal.x * 0.08);
+        vec3 bulb = vColor * (0.88 + normal.x * 0.06) + vec3(0.37, 0.19, 0.09) * glow;
+        color = vec4(mix(paper, bulb, uLamps.y) + grain * 0.047 + (uHover == 13.0 ? 0.096 : 0.0), 1.0);
         return;
       }
       vec3 light = normalize(vec3(-4.0, 8.0, 5.0));
@@ -159,8 +193,8 @@ export function mountRoom(canvas, framePhotos) {
         float tick = abs(fract(atan(dial.x, dial.y) * 1.90986 + 0.5) - 0.5);
         if (radius > 0.298) pigment = vec3(0.71, 0.5, 0.25);
         if (radius > 0.327 || (radius > 0.246 && radius < 0.287 && tick < 0.072)) pigment = vec3(0.07, 0.21, 0.2);
-        vec2 hour = vec2(-0.79, 0.61);
-        vec2 minute = vec2(0.866, 0.5);
+        vec2 hour = uHands.xy;
+        vec2 minute = uHands.zw;
         if (length(dial - hour * clamp(dot(dial, hour), 0.0, 0.146)) < 0.017 ||
             length(dial - minute * clamp(dot(dial, minute), 0.0, 0.22)) < 0.013 ||
             radius < 0.032) pigment = vec3(0.11, 0.14, 0.12);
@@ -210,23 +244,40 @@ export function mountRoom(canvas, framePhotos) {
       }
       vec3 sky = mix(vec3(0.43, 0.46, 0.49), vec3(0.68, 0.69, 0.7), normal.y * 0.5 + 0.5);
       vec3 ambient = sky + vec3(0.13, 0.085, 0.055) * max(normal.z, 0.0);
-      vec3 lit = pigment * (ambient + vec3(0.48, 0.42, 0.35) * diffuse * (1.0 - shade * 0.84));
+      vec3 nightFill = vec3(0.26, 0.35, 0.45) + 0.055 * normal.y;
+      vec3 key = mix(vec3(0.16, 0.23, 0.32), vec3(0.48, 0.42, 0.35), day);
+      vec3 lit = pigment * (mix(nightFill, ambient, day) + key * diffuse * (1.0 - shade * 0.84));
       float distanceToWindow = max(0.0, p.x + 3.5);
-      vec2 projection = vec2(p.z - 0.06 - 0.23 * distanceToWindow, p.y + 0.44 * distanceToWindow);
+      float elevation = 0.33 + 0.39 * abs(uSun.y);
+      float azimuth = 0.19 + 0.42 * uSun.x * (day * 2.0 - 1.0);
+      vec2 projection = vec2(p.z - 0.06 - azimuth * distanceToWindow, p.y + elevation * distanceToWindow);
       float softness = 0.018 + distanceToWindow * 0.014;
       float ray = 1.0 - smoothstep(1.18 - softness, 1.18 + softness, abs(projection.x));
       ray *= 1.0 - smoothstep(0.826 - softness, 0.826 + softness, abs(projection.y - 1.867));
       ray *= smoothstep(0.006, 0.041 + softness, abs(abs(projection.x) - 0.4));
       ray *= smoothstep(0.005, 0.04 + softness, abs(projection.y - 2.37));
-      ray *= max(0.0, dot(normal, normalize(vec3(-1.0, 0.44, -0.23)))) * (1.0 - shade * 0.69);
+      ray *= max(0.0, dot(normal, normalize(vec3(-1.0, elevation, -azimuth)))) * (1.0 - shade * 0.69);
       float spill = pool(vec2(distanceToWindow * 0.66, (p.z - 0.06) * 0.68)) * exp(-abs(p.y - 2.0) * 0.8);
-      float pendant = pool((p.xz - vec2(-0.4, -2.105)) * 0.67) * exp(-abs(p.y - 2.35) * 0.96);
-      float lamp = pool((p.xz - vec2(-2.65, -0.28)) * 1.79) * smoothstep(0.37, 1.15, p.y) * (1.0 - smoothstep(1.94, 2.02, p.y));
-      lit += (pigment + 0.18) * vec3(1.0, 0.72, 0.42) * (ray * 0.97 + 0.64 * spill + 0.45 * pendant + 0.54 * lamp);
+      vec3 sunlight = mix(vec3(1.0, 0.58, 0.27), vec3(1.0, 0.89, 0.68), highSun);
+      vec3 windowLight = mix(vec3(0.14, 0.32, 0.51), sunlight, day);
+      lit += (pigment + 0.19) * windowLight * (ray * (0.46 + 0.52 * day - twilight * 0.34) + 0.61 * spill);
+      vec3 pendantDelta = p - vec3(-0.4 + 0.67 * sin(uSwing), 2.45, -2.105);
+      float pendant = uLamps.y / (1.0 + dot(pendantDelta, pendantDelta) * 1.8);
+      vec3 lampDelta = p - vec3(-2.65, 1.91, -0.28);
+      float cone = 1.0 - smoothstep(0.15, 1.0, length(lampDelta.xz) + 0.38 * lampDelta.y);
+      float lamp = uLamps.x * cone * (1.0 - smoothstep(1.88, 2.12, p.y)) * smoothstep(0.23, 1.12, p.y);
+      float deskGlow = uLamps.x / (1.0 + dot(lampDelta, lampDelta) * 3.2);
+      vec3 warmth = vec3(1.0, 0.64, 0.31);
+      lit += (pigment + 0.19) * warmth * ((1.43 - 0.71 * day) * pendant + 0.72 * lamp + 0.25 * deskGlow);
+      float bounce = pool((p.xz - vec2(1.0, 0.5)) * 0.45) * max(0.0, 1.0 - p.y * 0.56);
+      lit += (pigment + 0.07) * warmth * bounce * (0.32 * uLamps.y + 0.14 * uLamps.x) * (1.0 - day);
+      float screen = pool((p.xz - vec2(-1.63, 0.02)) / vec2(0.66, 0.44)) * pool(vec2(p.y - 1.4, 0.0) * 3.2);
+      lit += vec3(0.016, 0.11, 0.12) * screen * (1.0 - day);
       lit *= occlusion;
       lit += grain * (vMaterial == 2.0 ? 0.062 : 0.024);
-      if (vMaterial == 3.0) lit = pigment;
-      if (cover || (vMaterial >= 5.0 && vMaterial <= 9.0)) lit = mix(lit, pigment, 0.64);
+      if (vMaterial == 3.0) lit = mix(lit, pigment, vDestination == 12.0 ? uLamps.x : 1.0);
+      if (vMaterial == 14.0) lit = mix(lit, pigment, 0.29);
+      if (cover || (vMaterial >= 5.0 && vMaterial <= 9.0)) lit = mix(lit, pigment, 0.44 + day * 0.2);
       if (uHover > 0.5 && abs(vDestination - uHover) < 0.1) lit = lit * 1.09 + vec3(0.036, 0.028, 0.015);
       color = vec4(lit, 1.0);
     }`]];
@@ -249,7 +300,7 @@ export function mountRoom(canvas, framePhotos) {
     gl.enableVertexAttribArray(attribute);
     gl.vertexAttribPointer(attribute, size, gl.FLOAT, false, 44, offset * 4);
   }
-  const uniforms = Object.fromEntries(["uCamera", "uLight", "uMode", "uDepth", "uHover", "uPhotos[0]", "uFrames[0]", "uPhotoRatios"].map(name => [name, gl.getUniformLocation(program, name)]));
+  const uniforms = Object.fromEntries(["uCamera", "uLight", "uMode", "uDepth", "uHover", "uHands", "uSun", "uLamps", "uSwing", "uPhotos[0]", "uFrames[0]", "uPhotoRatios"].map(name => [name, gl.getUniformLocation(program, name)]));
   const photoTextures = roomFrames.map((frame, index) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE1 + index);
@@ -314,6 +365,63 @@ export function mountRoom(canvas, framePhotos) {
   let width = 0;
   let height = 0;
   let lost = false;
+  const clock = document.querySelector(".wall-clock");
+  const clockHint = clock.querySelector("span");
+  const cairo = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const scenes = [[405, "morning"], [720, "noon"], [1050, "sunset"], [1320, "night"]];
+  let nextScene;
+  let previews = 0;
+  let minuteTimer;
+  let minutes = 0;
+  let targetMinutes = 0;
+  let previousMinutes = 0;
+  let changeStarted = -920;
+  const lights = [".desk-light", ".pendant-light"].map(selector => ({
+    button: document.querySelector(selector), level: 1, from: 1, to: 1, started: -2000
+  }));
+  links[11] = clock;
+  for (const [index, light] of lights.entries()) {
+    links[12 + index] = light.button;
+    light.button.addEventListener("click", () => {
+      light.from = light.level;
+      light.to = 1 - light.to;
+      light.started = performance.now();
+      light.button.setAttribute("aria-pressed", String(light.to === 1));
+      if (!frame) frame = requestAnimationFrame(draw);
+    });
+  }
+
+  function setTime(value, animate) {
+    clearTimeout(minuteTimer);
+    previousMinutes = minutes;
+    if (previousMinutes - value > 720) previousMinutes -= 1440;
+    if (value - previousMinutes > 720) previousMinutes += 1440;
+    changeStarted = animate ? performance.now() : -920;
+    targetMinutes = value;
+    nextScene = scenes.find(([minute]) => minute > value) || scenes[0];
+    const shown = String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
+    const action = previews === scenes.length ? "Back to Cairo time" : "Show " + nextScene[1];
+    clockHint.textContent = (previews ? "" : "Cairo ") + shown + ". " + action;
+    clock.setAttribute("aria-label", "Wall clock. " + clockHint.textContent);
+    if (!previews && !document.hidden && !lost && canvas.offsetWidth) minuteTimer = setTimeout(syncClock, 60000 - Date.now() % 60000);
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function syncClock(animate = false) {
+    const [hours, minute] = cairo.format(new Date()).split(":").map(Number);
+    previews = 0;
+    setTime(hours * 60 + minute, animate);
+  }
+
+  clock.addEventListener("click", () => {
+    if (previews === scenes.length) return syncClock(true);
+    previews++;
+    setTime(nextScene[0], true);
+  });
+  clock.addEventListener("keydown", event => {
+    if (event.key === "Escape" && previews) syncClock(true);
+  });
+  syncClock();
 
   function draw(time = performance.now()) {
     frame = 0;
@@ -330,6 +438,23 @@ export function mountRoom(canvas, framePhotos) {
     const progress = motion.matches ? 1 : Math.min(1, Math.max(0, time - start) / 680);
     const ease = progress * progress * (3 - 2 * progress);
     current = progress === 1 ? target : from.map((value, index) => value + (target[index] - value) * ease);
+    const daylight = motion.matches ? 1 : Math.min(1, Math.max(0, time - changeStarted) / 920);
+    minutes = previousMinutes + (targetMinutes - previousMinutes) * daylight * daylight * (3 - 2 * daylight);
+    const hour = minutes * Math.PI / 360;
+    const minute = minutes * Math.PI / 30;
+    const sun = (minutes - 360) * Math.PI / 720;
+    gl.uniform4f(uniforms.uHands, Math.sin(hour), Math.cos(hour), Math.sin(minute), Math.cos(minute));
+    gl.uniform2f(uniforms.uSun, Math.cos(sun), Math.sin(sun));
+    let moving = progress < 1 || daylight < 1;
+    for (const light of lights) {
+      const fade = motion.matches ? 1 : Math.min(1, Math.max(0, time - light.started) / 240);
+      light.level = light.from + (light.to - light.from) * fade * (2 - fade);
+      if (fade < 1) moving = true;
+    }
+    const elapsed = Math.max(0, time - lights[1].started) / 1000;
+    const swinging = !motion.matches && elapsed < 1.8;
+    gl.uniform1f(uniforms.uSwing, swinging ? 0.16 * Math.sin(6.98 * elapsed) * Math.exp(-2.15 * elapsed) : 0);
+    gl.uniform2f(uniforms.uLamps, lights[0].level, lights[1].level);
     if (!panel.hidden) covered = panel.offsetWidth / bounds.width;
     const [x, y, z, span, yaw, rise, focus, minimumHeight] = current;
     const shift = -focus * Math.min(covered, 0.7);
@@ -347,7 +472,7 @@ export function mountRoom(canvas, framePhotos) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, roomVertices.length / 11);
     canvas.parentElement.classList.add("room-rendered");
-    if (progress < 1) frame = requestAnimationFrame(draw);
+    if (moving || swinging) frame = requestAnimationFrame(draw);
   }
 
   function highlight(id) {
@@ -386,6 +511,7 @@ export function mountRoom(canvas, framePhotos) {
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
       gl.viewport(0, 0, mapWidth, mapHeight);
       gl.uniform1i(uniforms.uMode, 2);
+      gl.uniform1f(uniforms.uSwing, 0);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, roomVertices.length / 11);
@@ -454,16 +580,31 @@ export function mountRoom(canvas, framePhotos) {
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
     lost = true;
+    clearTimeout(minuteTimer);
     cancelAnimationFrame(frame);
     canvas.parentElement.classList.remove("room-rendered");
     canvas.parentElement.classList.add("room-fallback");
   });
-  new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(draw); }).observe(canvas);
+  new ResizeObserver(() => {
+    if (lost || !canvas.offsetWidth) {
+      clearTimeout(minuteTimer);
+      return;
+    }
+    if (!previews) syncClock();
+    else if (!frame) frame = requestAnimationFrame(draw);
+  }).observe(canvas);
   motion.addEventListener("change", focusRoom);
   window.addEventListener("hashchange", focusRoom);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
-    else focusRoom();
+    if (lost) return;
+    if (document.hidden) {
+      clearTimeout(minuteTimer);
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else {
+      if (!previews) syncClock();
+      focusRoom();
+    }
   });
   focusRoom();
   async function loadFramePhotos() {
