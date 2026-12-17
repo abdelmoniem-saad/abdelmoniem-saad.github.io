@@ -7,8 +7,8 @@
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
   <link rel="icon" href="monogram.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=38">
-  <script src="app.js?v=34" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=39">
+  <script src="app.js?v=35" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,21 +64,36 @@
         <a class="back-room" href="#/room">Back to room <kbd>Esc</kbd></a>
       </div>
       <section data-view="ask" class="ask-view" hidden>
-        <p class="eyebrow">01 / The laptop</p>
-        <h1 tabindex="-1">A conversation<br>about the work.</h1>
-      <div class="laptop-panel">
-        <div class="panel-header"><span>AI / Project notes</span><span id="connection-status" role="status"></span></div>
-        <div id="suggestions" class="suggestions" hidden></div>
-        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
-        <p id="waiting" role="status" hidden></p>
-        <a class="saved-answer-link" href="#/built/saved-answer">How Ask works, illustrated with a saved answer</a>
-        <form id="chat-form">
-          <label for="message">Your question</label>
-          <textarea id="message" aria-describedby="logging-notice" name="message" maxlength="500" rows="2" placeholder="What would you like to know?" required></textarea>
-          <div class="form-actions"><span class="input-hint">Enter to send. Shift + Enter for a new line.</span><span id="character-count" hidden></span><button id="stop-answer" type="button" hidden>Stop</button><button id="send" type="submit" disabled>Send</button></div>
-        </form>
-      </div>
-    </section>
+        <div class="ask-heading">
+          <p class="eyebrow">01 / The laptop</p>
+          <a class="saved-answer-link" href="#/built/saved-answer" aria-label="How Ask works, illustrated with a saved answer">How Ask works</a>
+        </div>
+        <div class="ask-intro">
+          <h1 tabindex="-1">Ask about <span>the work.</span></h1>
+          <p>AI answers from Abdelmoniem's project notes.</p>
+        </div>
+        <div id="suggestions" class="suggestions" role="group" aria-label="Suggested questions" hidden></div>
+        <div class="messages" tabindex="0" role="region" aria-label="Questions and answers">
+          <div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+          <p id="waiting" role="status" hidden></p>
+        </div>
+        <div class="ask-compose">
+          <form id="chat-form">
+            <div class="question-field">
+              <label class="visually-hidden" for="message">Your question</label>
+              <textarea id="message" aria-describedby="logging-notice character-count connection-status" name="message" maxlength="500" rows="1" placeholder="Ask a question" dir="auto" required></textarea>
+              <span class="question-caret" aria-hidden="true" hidden></span>
+            </div>
+            <button id="stop-answer" type="button" hidden>Stop</button>
+            <button id="send" type="submit" disabled>Send</button>
+          </form>
+          <div class="input-meta">
+            <span id="connection-status" role="status"></span>
+            <span class="input-hint">Enter to send. Shift + Enter for a new line.</span>
+            <span id="character-count" hidden></span>
+          </div>
+        </div>
+      </section>
     <section data-view="built" hidden>
       <p class="eyebrow">Behind the room</p>
       <h1 tabindex="-1">How it was built</h1>

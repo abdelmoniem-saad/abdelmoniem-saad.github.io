@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=29";
+import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=30";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -61,6 +61,7 @@ export function mountRoom(canvas, framePhotos) {
     flat in float vMaterial;
     flat in float vDestination;
     uniform sampler2D uDepth;
+    uniform sampler2D uLaptop;
     uniform sampler2D uBookCovers[3];
     uniform vec4 uBookBounds[3];
     uniform sampler2D uPhotos[3];
@@ -158,6 +159,10 @@ export function mountRoom(canvas, framePhotos) {
         }
       }
       vec3 pigment = vColor;
+      if (vMaterial == 3.0 && vDestination == 1.0 && normal.z > 0.5) {
+        vec2 uv = (p.xy - vec2(-1.64, 1.598)) / vec2(0.975, 0.61) + 0.5;
+        pigment = texture(uLaptop, uv).rgb + grain * 0.016;
+      }
       bool albumPrint = vMaterial > 7.5;
       bool cover = vMaterial >= 15.0 && vMaterial <= 17.0 && normal.z > 0.5;
       if (cover) {
@@ -349,7 +354,7 @@ export function mountRoom(canvas, framePhotos) {
   const links = [null, ...[".object-laptop", ".object-projects", ".object-gallery", ".object-album"].map(selector => document.querySelector(selector)), null, ...document.querySelectorAll(".wall-print")];
   const positions = {
     room: [0, 1.433, 0, 10.46, Math.atan2(9, 11), 5 / Math.hypot(9, 11), 0, 0],
-    ask: [-1.65, 1.37, 0.12, 3.52, 0.54, 0.44, 1, 2.76],
+    ask: [-1.75, 1.48, -0.04, 2.53, 0.35, 0.39, 1, 1.95],
     projects: [-2.18, 1.97, -2.06, 3.38, 0.38, 0.21, 1, 3.38],
     exchange: [1.55, 1.66, -2.39, 4.29, 0.085, 0.32, 1, 2.76],
     "#/exchange/album": [0.95, 0.73, -2.22, 2.07, 0.26, 1.12, 1, 1.3],
@@ -487,6 +492,7 @@ export function mountRoom(canvas, framePhotos) {
   function focusRoom() {
     const next = positions[location.hash] || positions[document.body.dataset.focus] || positions.room;
     if (target !== next || motion.matches) {
+      if (target === positions.ask) paintScreen();
       start = performance.now();
       from = current;
       target = next;
@@ -532,6 +538,68 @@ export function mountRoom(canvas, framePhotos) {
     return links[id] && !links[id].hidden ? id : 0;
   }
 
+  const screenTexture = gl.createTexture();
+  const display = document.createElement("canvas");
+  display.width = 512;
+  display.height = 320;
+  const ink = display.getContext("2d");
+  const plates = new Image();
+  gl.uniform1i(gl.getUniformLocation(program, "uLaptop"), 7);
+  gl.activeTexture(gl.TEXTURE7);
+  gl.bindTexture(gl.TEXTURE_2D, screenTexture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  let screenTopic;
+  function paintScreen(topic = "") {
+    if (lost || screenTopic === topic) return;
+    screenTopic = topic;
+    const plate = ["Yahtzee", "Penguins", "This site"].indexOf(topic);
+    ink.fillStyle = "#003d40";
+    ink.fillRect(0, 0, 512, 320);
+    ink.strokeStyle = "#9ec8af";
+    ink.lineWidth = 1.6;
+    for (let i = 0; i < 14; i++) {
+      ink.globalAlpha = .68 - i * .035;
+      ink.beginPath();
+      ink.moveTo(0, 226 + i * 8);
+      ink.bezierCurveTo(140, 176 + i * 6, 264, 402 - i * 6, 512, 136 + i * 11);
+      ink.stroke();
+    }
+    ink.globalAlpha = 1;
+    ink.fillStyle = "#f2e9dc";
+    ink.textAlign = "center";
+    ink.font = plate < 0 ? "116px Georgia, serif" : "62px Georgia, serif";
+    if (plate < 0) {
+      ink.fillText("Ask", 249, 181);
+      ink.fillStyle = "#e2ad64";
+      ink.fillRect(260 + ink.measureText("Ask").width / 2, 98, 5, 90);
+    } else {
+      if (plates.naturalWidth) ink.drawImage(plates, 64 * plate, 0, 64, 64, 196, 30, 120, 120);
+      ink.fillText(topic, 256, 216);
+    }
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, screenTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, display);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0);
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  paintScreen();
+  plates.addEventListener("load", () => {
+    if (screenTopic) {
+      const topic = screenTopic;
+      screenTopic = "";
+      paintScreen(topic);
+    }
+  });
+  plates.src = "ask-plates.svg";
+  const questions = document.querySelector("#suggestions");
+  for (const event of ["pointerover", "focusin"]) questions.addEventListener(event, e => {
+    if (e.pointerType !== "touch") paintScreen(e.target.dataset.topic);
+  });
+  for (const event of ["pointerleave", "focusout", "click"]) questions.addEventListener(event, () => paintScreen());
   for (const [index, { project, destination, cloth, cover }] of featuredBooks.entries()) {
     const route = `#/projects/${project}`;
     const [x, y] = coverBounds[index];

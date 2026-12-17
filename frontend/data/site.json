@@ -2,9 +2,9 @@
   "name": "Abdelmoniem Saad",
   "intro": "Data Science at AUC.\nBioinformatics and Computer Science minors.",
   "chips": [
-    "What did the Yahtzee simulation find?",
-    "Why is a perfect training score misleading in his penguin project?",
-    "Why does this site use RAG instead of fine-tuning?"
+    { "topic": "Yahtzee", "question": "What did 900,000 games of Yahtzee reveal?" },
+    { "topic": "Penguins", "question": "Did the penguin model's perfect score hold up?" },
+    { "topic": "This site", "question": "How does this site find the right notes for an answer?" }
   ],
   "buildLinkText": "How it was built",
   "waitingText": "Looking through the project notes.",

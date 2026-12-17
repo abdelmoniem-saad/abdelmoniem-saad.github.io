@@ -1,4 +1,5 @@
 import { BACKEND_URL } from "./config.js";
+import { mountCaret } from "./ask-caret.js?v=1";
 import { renderBuilt } from "./built.js?v=17";
 import { loadGallery, readGallery } from "./gallery.js?v=21";
 import { mountSliceDemo } from "./slice-demo.js?v=14";
@@ -8,12 +9,15 @@ import { mountPenguinStudy } from "./penguin-study.js?v=2";
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
 const send = document.querySelector("#send");
-const messages = document.querySelector("#messages");
+const messages = document.querySelector(".messages");
+const transcript = document.querySelector("#messages");
 const waiting = document.querySelector("#waiting");
 const status = document.querySelector("#connection-status");
+const syncCaret = mountCaret(input, document.querySelector(".question-caret"));
 let site = {};
 let history = [];
 let sending = false;
+let following = true;
 let exchange;
 let lastObject;
 let chatController;
@@ -49,7 +53,7 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=32").then(({ mountRoom }) => {
+  import("./room.js?v=33").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
@@ -113,6 +117,7 @@ function route() {
   panel.scrollTop = 0;
   document.querySelector(".room-scene").inert = active !== "room";
   for (const view of document.querySelectorAll("[data-view]")) view.hidden = view.dataset.view !== active;
+  if (active === "ask") updateInput();
   for (const link of document.querySelectorAll("[data-route]")) {
     if (link.dataset.route === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -176,12 +181,31 @@ function showProject() {
 
 function updateInput() {
   send.disabled = sending || !input.value.trim();
+  send.hidden = sending;
   document.querySelector("#stop-answer").hidden = !sending;
+  if (!CSS.supports("field-sizing", "content") && input.clientWidth) {
+    input.rows = 1;
+    input.rows = Math.min(5, Math.ceil(input.scrollHeight / parseFloat(getComputedStyle(input).lineHeight)));
+  }
   const count = document.querySelector("#character-count");
   count.hidden = input.value.length < 400;
-  count.textContent = `${input.value.length} / 500`;
+  count.textContent = count.hidden ? "" : `${input.value.length} / 500`;
   for (const button of document.querySelectorAll("#suggestions button")) button.disabled = sending;
+  syncCaret();
 }
+
+messages.addEventListener("scroll", () => {
+  if (messages.clientHeight) following = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 36;
+});
+const chatSize = new ResizeObserver(() => {
+  if (following && messages.clientHeight) messages.scrollTop = messages.scrollHeight;
+  if (input.clientHeight && document.activeElement === input && !transcript.childElementCount) {
+    const panel = document.querySelector(".focus-panel");
+    if (panel.scrollHeight > panel.clientHeight) panel.scrollTop = panel.scrollHeight;
+  }
+});
+chatSize.observe(messages);
+chatSize.observe(form);
 
 function addMessage(role, text) {
   const article = document.createElement("article");
@@ -190,26 +214,36 @@ function addMessage(role, text) {
   label.className = "message-label";
   label.textContent = role === "user" ? "You" : role === "error" ? "Status" : "AI";
   const paragraph = document.createElement("p");
+  paragraph.dir = "auto";
   paragraph.textContent = text;
   article.append(label, paragraph);
-  messages.append(article);
-  messages.scrollTop = messages.scrollHeight;
+  transcript.append(article);
+  if (following) messages.scrollTop = messages.scrollHeight;
   return paragraph;
 }
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  const question = input.value.trim();
+  const suggested = event.submitter?.closest("#suggestions button");
+  const question = (suggested?.textContent || input.value).trim();
   if (!question || sending) return;
+  if (!suggested) input.value = "";
   sending = true;
+  following = true;
+  status.textContent = "";
+  waiting.textContent = "Sending your question.";
+  waiting.hidden = false;
+  transcript.setAttribute("aria-busy", "true");
   updateInput();
   addMessage("user", question);
+  input.placeholder = "Ask a follow-up";
+  if (matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
   const controller = new AbortController();
   chatController = controller;
   const timeout = setTimeout(() => controller.abort(), 90000);
   const pending = setTimeout(() => {
     waiting.textContent = site.waitingText || "The answer is taking a moment.";
-    waiting.hidden = false;
+    if (following) messages.scrollTop = messages.scrollHeight;
   }, 4000);
   let answer;
   try {
@@ -226,21 +260,23 @@ form.addEventListener("submit", async event => {
     if (!response.body || !response.headers.get("Content-Type")?.startsWith("text/plain")) throw new Error("The answer could not be read.");
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    answer = addMessage("assistant", "");
     let reply = "";
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      clearTimeout(pending);
-      waiting.hidden = true;
       reply += decoder.decode(value, { stream: true });
-      const following = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 64;
+      if (!reply.trim()) continue;
+      if (!answer) {
+        clearTimeout(pending);
+        waiting.hidden = true;
+        answer = addMessage("assistant", "");
+      }
       answer.textContent = reply;
       if (following) messages.scrollTop = messages.scrollHeight;
     }
     reply += decoder.decode();
+    if (!answer) throw new Error("No answer arrived. Please try again.");
     answer.textContent = reply;
-    if (!reply.trim()) throw new Error("No answer arrived. Please try again.");
     const encodedSources = response.headers.get("X-Retrieved-Notes");
     if (encodedSources && encodedSources.length < 16000) {
       let sources = [];
@@ -249,7 +285,6 @@ form.addEventListener("submit", async event => {
         const disclosure = document.createElement("details");
         disclosure.className = "retrieved-notes";
         const label = document.createElement("summary");
-        label.textContent = "Retrieved notes";
         const explanation = document.createElement("p");
         explanation.textContent = "These notes were supplied to the AI. They do not verify every claim in its answer.";
         disclosure.append(label, explanation);
@@ -274,26 +309,34 @@ form.addEventListener("submit", async event => {
           }
           disclosure.append(section);
         }
-        if (disclosure.querySelector("section")) answer.closest("article").append(disclosure);
+        const count = disclosure.querySelectorAll("section").length;
+        if (count) {
+          label.textContent = count === 1 ? "1 retrieved note" : `${count} retrieved notes`;
+          answer.closest("article").append(disclosure);
+          if (following) messages.scrollTop = messages.scrollHeight;
+        }
       }
     }
     history = [...history, { role: "user", content: question }, { role: "assistant", content: reply.slice(0, 2000) }].slice(-6);
-    if (input.value.trim() === question) input.value = "";
     status.textContent = "";
   } catch (error) {
-    if (answer && !answer.textContent.trim()) answer.closest("article").remove();
-    if (answer?.textContent.trim()) answer.closest("article").classList.add("message-incomplete");
-    addMessage("error", controller.signal.reason === "visitor" ? "Answer stopped. Your draft is still in the input." : error.name === "AbortError" ? "The answer timed out. Please try again." : error instanceof TypeError ? "Could not connect. Your draft is still here. Please try again." : error.message);
+    if (!input.value) input.value = question;
+    if (answer) answer.closest("article").classList.add("message-incomplete");
+    addMessage("error", controller.signal.reason === "visitor" ? "Answer stopped." : error.name === "AbortError" ? "The answer timed out. Please try again." : error instanceof TypeError ? "Could not connect. Please try again." : error.message);
   } finally {
     clearTimeout(timeout);
     clearTimeout(pending);
     waiting.hidden = true;
+    transcript.setAttribute("aria-busy", "false");
     sending = false;
     chatController = null;
     updateInput();
   }
 });
-document.querySelector("#stop-answer").addEventListener("click", () => chatController?.abort("visitor"));
+document.querySelector("#stop-answer").addEventListener("click", () => {
+  chatController?.abort("visitor");
+  input.focus({ preventScroll: true });
+});
 
 input.addEventListener("input", updateInput);
 input.addEventListener("keydown", event => {
@@ -314,7 +357,7 @@ async function loadSite() {
   retry.hidden = true;
   notice.textContent = "Loading introduction...";
   try {
-    const response = await fetch("data/site.json", { signal: AbortSignal.timeout(12000) });
+    const response = await fetch("data/site.json?v=2", { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Site information unavailable");
     site = await response.json();
   } catch {
@@ -341,12 +384,15 @@ async function loadSite() {
   }
   const suggestions = document.querySelector("#suggestions");
   suggestions.replaceChildren();
-  for (const question of Array.isArray(site.chips) ? site.chips : []) {
+  for (const chip of Array.isArray(site.chips) ? site.chips : []) {
+    const question = typeof chip === "string" ? chip : chip?.question;
     if (typeof question !== "string" || !question.trim() || question.length > 500) continue;
     const button = document.createElement("button");
-    button.type = "button";
+    button.type = "submit";
+    button.setAttribute("form", form.id);
+    button.formNoValidate = true;
+    if (["Yahtzee", "Penguins", "This site"].includes(chip.topic)) button.dataset.topic = chip.topic;
     button.textContent = question;
-    button.addEventListener("click", () => { input.value = question; updateInput(); form.requestSubmit(); });
     suggestions.append(button);
   }
   suggestions.hidden = !suggestions.childElementCount;
@@ -502,7 +548,10 @@ window.addEventListener("offline", () => { status.textContent = "Offline. Your d
 window.addEventListener("online", () => { status.textContent = "Connection restored. You can try again."; });
 route();
 loadSite();
+const unavailable = ["127.0.0.1", "localhost"].includes(location.hostname) ? "Live answers are unavailable in this preview." : "Ask is temporarily unavailable.";
 try {
   const response = await fetch(`${BACKEND_URL}/health`, { signal: AbortSignal.timeout(5000) });
-  if (!response.ok) status.textContent = "AI unavailable";
-} catch { status.textContent = "AI unavailable"; }
+  if (!response.ok && !sending && !history.length) status.textContent = unavailable;
+} catch {
+  if (!sending && !history.length) status.textContent = unavailable;
+}
