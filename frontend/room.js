@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames, featuredBook } from "./room-geometry.js?v=27";
+import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=28";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -54,8 +54,8 @@ export function mountRoom(canvas, framePhotos) {
     flat in float vMaterial;
     flat in float vDestination;
     uniform sampler2D uDepth;
-    uniform sampler2D uBookCover;
-    uniform vec4 uBookBounds;
+    uniform sampler2D uBookCovers[3];
+    uniform vec4 uBookBounds[3];
     uniform sampler2D uPhotos[3];
     uniform vec4 uFrames[3];
     uniform vec3 uPhotoRatios;
@@ -125,9 +125,14 @@ export function mountRoom(canvas, framePhotos) {
       }
       vec3 pigment = vColor;
       bool albumPrint = vMaterial > 7.5;
-      if (vMaterial == 10.0 && normal.z > 0.5) {
-        vec2 uv = (vPosition.xy - uBookBounds.xy) / uBookBounds.zw + 0.5;
-        pigment = texture(uBookCover, uv).rgb;
+      bool cover = vMaterial >= 15.0 && vMaterial <= 17.0 && normal.z > 0.5;
+      if (cover) {
+        int book = int(vMaterial) - 15;
+        vec4 bounds = uBookBounds[book];
+        vec2 uv = (vPosition.xy - bounds.xy) / bounds.zw + 0.5;
+        if (book == 0) pigment = texture(uBookCovers[0], uv).rgb;
+        else if (book == 1) pigment = texture(uBookCovers[1], uv).rgb;
+        else pigment = texture(uBookCovers[2], uv).rgb;
       } else if (vMaterial > 4.5 && vMaterial < 9.5 && (albumPrint ? normal.y : normal.z) > 0.5) {
         int index = int(vMaterial) - (albumPrint ? 8 : 5);
         vec4 frame = uFrames[index];
@@ -221,7 +226,7 @@ export function mountRoom(canvas, framePhotos) {
       lit *= occlusion;
       lit += grain * (vMaterial == 2.0 ? 0.062 : 0.024);
       if (vMaterial == 3.0) lit = pigment;
-      if (vMaterial >= 5.0 && vMaterial <= 10.0) lit = mix(lit, pigment, 0.64);
+      if (cover || (vMaterial >= 5.0 && vMaterial <= 9.0)) lit = mix(lit, pigment, 0.64);
       if (uHover > 0.5 && abs(vDestination - uHover) < 0.1) lit = lit * 1.09 + vec3(0.036, 0.028, 0.015);
       color = vec4(lit, 1.0);
     }`]];
@@ -259,15 +264,8 @@ export function mountRoom(canvas, framePhotos) {
   gl.uniform1iv(uniforms["uPhotos[0]"], [1, 2, 3]);
   gl.uniform4fv(uniforms["uFrames[0]"], roomFrames.flatMap(([x, y, width, height]) => [x, y, width - 0.27, height - 0.28]));
   gl.uniform3fv(uniforms.uPhotoRatios, [1, 1, 1]);
-  const coverTexture = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE4);
-  gl.bindTexture(gl.TEXTURE_2D, coverTexture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([74, 4, 4, 255]));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.uniform1i(gl.getUniformLocation(program, "uBookCover"), 4);
-  gl.uniform4fv(gl.getUniformLocation(program, "uBookBounds"), featuredBook);
+  gl.uniform1iv(gl.getUniformLocation(program, "uBookCovers[0]"), [4, 5, 6]);
+  gl.uniform4fv(gl.getUniformLocation(program, "uBookBounds[0]"), coverBounds.flat());
   gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.DEPTH_TEST);
   const depthTexture = gl.createTexture();
@@ -297,14 +295,14 @@ export function mountRoom(canvas, framePhotos) {
   let objectMap;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const panel = document.querySelector(".focus-panel");
-  const links = [null, ...[".object-laptop", ".object-projects", ".object-gallery", ".object-album", ".book-hotspot"].map(selector => document.querySelector(selector)), ...document.querySelectorAll(".wall-print")];
+  const links = [null, ...[".object-laptop", ".object-projects", ".object-gallery", ".object-album"].map(selector => document.querySelector(selector)), null, ...document.querySelectorAll(".wall-print")];
   const positions = {
-    room: [0, 1.433, 0, 10.46, Math.atan2(9, 11), 5 / Math.hypot(9, 11), 0],
-    ask: [-1.65, 1.37, 0.12, 3.52, 0.54, 0.44, 1],
-    projects: [-2.18, 1.97, -2.06, 3.38, 0.38, 0.21, 1],
-    exchange: [1.55, 1.66, -2.39, 4.29, 0.085, 0.32, 1],
-    album: [0.95, 0.73, -2.22, 2.07, 0.26, 1.12, 1],
-    built: [-1.65, 1.32, 0.15, 4.55, 0.64, 0.55, 1]
+    room: [0, 1.433, 0, 10.46, Math.atan2(9, 11), 5 / Math.hypot(9, 11), 0, 0],
+    ask: [-1.65, 1.37, 0.12, 3.52, 0.54, 0.44, 1, 2.76],
+    projects: [-2.18, 1.97, -2.06, 3.38, 0.38, 0.21, 1, 3.38],
+    exchange: [1.55, 1.66, -2.39, 4.29, 0.085, 0.32, 1, 2.76],
+    "#/exchange/album": [0.95, 0.73, -2.22, 2.07, 0.26, 1.12, 1, 1.3],
+    built: [-1.65, 1.32, 0.15, 4.55, 0.64, 0.55, 1, 2.76]
   };
   let covered = 0;
   let current = positions.room;
@@ -333,12 +331,11 @@ export function mountRoom(canvas, framePhotos) {
     const ease = progress * progress * (3 - 2 * progress);
     current = progress === 1 ? target : from.map((value, index) => value + (target[index] - value) * ease);
     if (!panel.hidden) covered = panel.offsetWidth / bounds.width;
-    const [x, y, z, span, yaw, rise, focus] = current;
+    const [x, y, z, span, yaw, rise, focus, minimumHeight] = current;
     const shift = -focus * Math.min(covered, 0.7);
     const eye = [x + 14 * Math.sin(yaw), y + 14 * rise, z + 14 * Math.cos(yaw)];
     const aspect = width / height;
-    const minimumHeight = target === positions.projects ? 3.38 : target === positions.album ? 1.3 : 2.76;
-    const matrix = cameraMatrix(eye, [x, y, z], Math.max(span / (1 + shift), minimumHeight * aspect * focus), aspect, shift);
+    const matrix = cameraMatrix(eye, [x, y, z], Math.max(span / (1 + shift), minimumHeight * aspect), aspect, shift);
     gl.clearColor(0, 0, 0, 0);
     gl.viewport(0, 0, width, height);
     gl.uniformMatrix4fv(uniforms.uCamera, false, matrix);
@@ -363,7 +360,7 @@ export function mountRoom(canvas, framePhotos) {
   }
 
   function focusRoom() {
-    const next = location.hash === "#/exchange/album" ? positions.album : positions[document.body.dataset.focus] || positions.room;
+    const next = positions[location.hash] || positions[document.body.dataset.focus] || positions.room;
     if (target !== next || motion.matches) {
       start = performance.now();
       from = current;
@@ -409,6 +406,35 @@ export function mountRoom(canvas, framePhotos) {
     return links[id] && !links[id].hidden ? id : 0;
   }
 
+  for (const [index, { project, destination, cloth, cover }] of featuredBooks.entries()) {
+    const route = `#/projects/${project}`;
+    const [x, y] = coverBounds[index];
+    positions[route] = [x, y - 0.15, -1.85, 1.25, 0.18, 0.12, 1, 1.3];
+    links[destination] = document.querySelector(`.book-hotspot[href="${route}"]`);
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE4 + index);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    const fallback = new Uint8Array([...cloth.map(value => Math.round(value * 255)), 255]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, fallback);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const image = new Image();
+    image.addEventListener("load", () => {
+      if (lost) return;
+      gl.activeTexture(gl.TEXTURE4 + index);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
+      if (!frame) frame = requestAnimationFrame(draw);
+    });
+    image.src = cover;
+  }
+  gl.activeTexture(gl.TEXTURE0);
   links.forEach((link, id) => {
     if (!link) return;
     link.addEventListener("pointerenter", event => {
@@ -440,20 +466,6 @@ export function mountRoom(canvas, framePhotos) {
     else focusRoom();
   });
   focusRoom();
-  const coverImage = new Image();
-  coverImage.addEventListener("load", () => {
-    if (lost) return;
-    gl.activeTexture(gl.TEXTURE4);
-    gl.bindTexture(gl.TEXTURE_2D, coverTexture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, coverImage);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.activeTexture(gl.TEXTURE0);
-    if (!frame) frame = requestAnimationFrame(draw);
-  });
-  coverImage.src = "fairness-cover.svg";
   async function loadFramePhotos() {
     try {
       const selected = await framePhotos;

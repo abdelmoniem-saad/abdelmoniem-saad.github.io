@@ -10,7 +10,7 @@ export function mountSliceDemo(container) {
   const eyebrow = document.createElement("p");
   eyebrow.className = "demo-eyebrow";
   eyebrow.textContent = "Try it / A fictional example";
-  const title = document.createElement("h3");
+  const title = document.createElement("h2");
   title.textContent = "93% correct. Good for everyone?";
   const instruction = document.createElement("p");
   instruction.textContent = "A model made 1,000 predictions. Its overall score looks strong. Choose an age group and working pattern to look for a hidden weak spot.";

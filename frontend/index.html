@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://personal-room.abdelmoniem-saad.workers.dev; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
-  <link rel="stylesheet" href="style.css?v=30">
-  <script src="app.js?v=28" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=33">
+  <script src="app.js?v=30" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,7 +33,9 @@
         <p class="room-loading" role="status">Loading the room. You can use the navigation above.</p>
         <a class="room-object object-laptop" href="#/ask" aria-label="Open laptop: ask about Abdelmoniem"><span class="object-number" aria-hidden="true">01<span class="object-plus">+</span></span><span class="object-label">The laptop<span>Ask a question</span></span></a>
         <a class="room-object object-projects" href="#/projects" aria-label="Open project shelf"><span class="object-number" aria-hidden="true">02<span class="object-plus">+</span></span><span class="object-label">The bookshelf<span>Projects &amp; research</span></span></a>
-        <a class="room-object book-hotspot" href="#/projects/slice-discovery" aria-label="Featured book: Finding intersectional unfairness"><span class="book-tooltip">How can overall error fall while one group's error rises?</span></a>
+        <a class="room-object book-hotspot fairness-book" href="#/projects/slice-discovery" aria-label="Finding intersectional unfairness"><span class="book-tooltip">How can overall error fall while one group's error rises?</span></a>
+        <a class="room-object book-hotspot penguin-book" href="#/projects/penguin-classification" aria-label="A perfect training score, penguin classification"><span class="book-tooltip">Which model would you trust with a new penguin?</span></a>
+        <a class="room-object book-hotspot yahtzee-book" href="#/projects/yahtzee" aria-label="900,000 games of Yahtzee"><span class="book-tooltip">Which dice would you keep?</span></a>
         <a class="room-object object-gallery" href="#/exchange" aria-label="Open gallery wall"><span class="object-number" aria-hidden="true">03<span class="object-plus">+</span></span><span class="object-label">The gallery<span>Lake Como &amp; Prague</span></span></a>
         <a class="room-object object-album" href="#/exchange/album" aria-label="Open photo album"><span class="object-number" aria-hidden="true">04<span class="object-plus">+</span></span><span class="object-label">Photo album<span>Turn the pages</span></span></a>
       </div>
@@ -53,7 +55,10 @@
       </div>
     </section>
     <div class="focus-panel" hidden>
-      <a class="back-room" href="#/room">Back to room <kbd>Esc</kbd></a>
+      <div class="view-return">
+        <a class="back-projects" href="#/projects" hidden>All projects</a>
+        <a class="back-room" href="#/room">Back to room <kbd>Esc</kbd></a>
+      </div>
       <section data-view="ask" class="ask-view" hidden>
         <p class="eyebrow">01 / The laptop</p>
         <h1 tabindex="-1">A conversation<br>about the work.</h1>
@@ -103,8 +108,8 @@
             <blockquote>FLDA had a reported internal error of 1.20% and leave-one-out cross-validation error of 1.50%. <mark>Multinomial regression had zero internal error but a higher leave-one-out error of 2.10%.</mark></blockquote>
           </figure>
           <p>Each penguin took a turn as the held-out observation. That 2.10% measures error within the original dataset. Performance on a separately collected dataset is still unknown.</p>
-          <a href="#/projects/penguin-classification">Open the penguin study</a>
         </details>
+        <a class="replay-study" href="#/projects/penguin-classification">Try the penguin study</a>
       </section>
       <figure class="architecture" aria-labelledby="architecture-title">
         <figcaption>
@@ -133,19 +138,68 @@
       <div id="built-content"></div>
     </section>
     <section data-view="projects" hidden>
-      <p class="eyebrow">02 / The project shelf</p>
-      <h1 tabindex="-1">Projects &amp; research</h1>
-        <p class="section-note">From the resume and collected reports. Ask about the methods, findings, and limitations.</p>
-      <div id="project-list"></div>
+      <div id="project-overview">
+        <p class="eyebrow">02 / The project shelf</p>
+        <h1 tabindex="-1">Projects &amp; research</h1>
+        <div class="study-shelf" role="group" aria-label="Interactive studies" hidden>
+          <a href="#/projects/slice-discovery" aria-label="Find a subgroup in the fairness study">
+            <img src="fairness-cover.svg?v=2" alt="Finding intersectional unfairness" width="240" height="300" loading="lazy">
+            <span>Find a subgroup</span>
+          </a>
+          <a href="#/projects/penguin-classification" aria-label="Pick a model in the penguin study">
+            <img src="penguin-cover.svg" alt="A perfect training score" width="240" height="300" loading="lazy">
+            <span>Pick a model</span>
+          </a>
+          <a href="#/projects/yahtzee" aria-label="Play a hand in the Yahtzee study">
+            <img src="yahtzee-cover.svg" alt="900,000 games of Yahtzee" width="240" height="300" loading="lazy">
+            <span>Play a hand</span>
+          </a>
+        </div>
+        <div id="project-list"></div>
+      </div>
+      <div id="project-stories"></div>
+      <template id="penguin-study">
+        <section class="model-study" aria-labelledby="model-question">
+          <h2 id="model-question">Which model would you trust with a new penguin?</h2>
+          <p id="model-guide">Pick a model based on its training error. Then see what changed when we left one bird out at a time.</p>
+          <div class="model-choices" role="group" aria-labelledby="model-question" aria-describedby="model-guide">
+            <button type="button" value="flda" aria-pressed="false" aria-controls="model-result">
+              <span>FLDA</span><strong>1.20%</strong>training error
+            </button>
+            <button type="button" value="regression" aria-pressed="false" aria-controls="model-result">
+              <span>Multinomial regression</span><strong>0.00%</strong>training error
+            </button>
+          </div>
+          <div id="model-result" hidden>
+            <h3 tabindex="-1" aria-describedby="model-difference"></h3>
+            <p id="model-difference">On the birds left out of training, FLDA’s error rate was 0.60 percentage points lower than regression’s.</p>
+            <figure class="validation-chart">
+              <div class="error-headings" aria-hidden="true"><span>Training error</span><span>Leave-one-out error</span></div>
+              <div class="error-lines" role="img" aria-label="From training to leave-one-out validation, FLDA’s error rose from 1.20% to 1.50%. Regression’s error rose from 0.00% to 2.10%.">
+                <svg viewBox="0 0 100 210" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 90 L100 60" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                  <path d="M0 210 L100 0" stroke="var(--emphasis)" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <span class="flda-start">FLDA<strong>1.20%</strong></span>
+                <span class="regression-start">Regression<strong>0.00%</strong></span>
+                <span class="regression-end">Regression<strong>2.10%</strong></span>
+                <span class="flda-end">FLDA<strong>1.50%</strong></span>
+              </div>
+              <figcaption>Lower error is better. Both checks used the same dataset.</figcaption>
+            </figure>
+          </div>
+          <button class="check-models" type="button" aria-expanded="false" aria-controls="model-result">See both results</button>
+        </section>
+      </template>
       <template id="yahtzee-hand">
         <section class="yahtzee-hand" aria-labelledby="yahtzee-hand-title">
-          <h3 id="yahtzee-hand-title">Which dice would you keep?</h3>
+          <h2 id="yahtzee-hand-title">Which dice would you keep?</h2>
           <p>It's your first roll. Select any dice to keep for the next roll.</p>
           <div class="yahtzee-dice" role="group" aria-label="Dice to keep"></div>
           <output class="yahtzee-selection" aria-live="polite">Keeping no dice.</output>
           <button class="yahtzee-compare" type="button" aria-expanded="false" aria-controls="yahtzee-comparison">Compare my choice</button>
           <div id="yahtzee-comparison" hidden>
-            <h4 tabindex="-1"></h4>
+            <h3 tabindex="-1"></h3>
             <table>
               <caption>Mean game score across the study's strategy combinations</caption>
               <thead><tr><th scope="col">Reroll rule</th><th scope="col">Dice kept</th><th scope="col">Mean points</th></tr></thead>

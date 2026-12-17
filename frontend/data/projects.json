@@ -134,11 +134,27 @@
   },
   {
     "file": "penguin-classification",
-    "title": "A perfect training score is not the whole story",
-    "category": "Statistical classification coursework",
+    "title": "A perfect training score",
+    "category": "Penguin classification",
     "dates": "Spring 2025",
     "tools": "R, FLDA, multinomial regression",
-    "summary": "Compared classifiers on penguin morphology. FLDA had 1.5% leave-one-out error; multinomial regression had 2.1% despite zero training error. Coauthored report results, not an external validation."
+    "summary": "In our classification study, two models used bill length, bill depth, flipper length and body mass to predict each penguin’s species.",
+    "question": "Why did the penguin model with zero training error make more mistakes in leave-one-out validation?",
+    "caseStudy": [
+      {
+        "heading": "What did the models see?",
+        "text": "We compared Fisher’s linear discriminant analysis (FLDA) with multinomial logistic regression on Adelie, Chinstrap and Gentoo penguins. We omitted incomplete records and scaled the four measurements."
+      },
+      {
+        "heading": "Why leave one penguin out?",
+        "text": "A training score counts mistakes on penguins the model has already seen. For each round of validation, we kept one penguin aside, fit each model on the others and checked its prediction for the missing bird. Repeating this for every bird gave us a second way to rank the models."
+      },
+      {
+        "heading": "What remains open?",
+        "text": "The species had different covariance matrices, which challenges an assumption behind FLDA. A separately collected sample would help check whether the ranking holds up elsewhere."
+      }
+    ],
+    "source": "Comparative Analysis of Classification Algorithms, coauthored MACT 4233 coursework. The figures come from the report’s error comparison."
   },
   {
     "file": "penguin-clustering",

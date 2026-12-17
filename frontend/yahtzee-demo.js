@@ -4,7 +4,7 @@ export function mountYahtzeeHand(container) {
   const selection = hand.querySelector(".yahtzee-selection");
   const compare = hand.querySelector(".yahtzee-compare");
   const comparison = hand.querySelector("#yahtzee-comparison");
-  const verdict = comparison.querySelector("h4");
+  const verdict = comparison.querySelector("h3");
   const roll = [2, 3, 4, 5, 5];
   const pipPositions = {
     2: [1, 9],

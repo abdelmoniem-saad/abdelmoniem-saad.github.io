@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 240 300">
+  <rect width="240" height="300" fill="#e0c699"/>
+  <path d="M7 0v300" stroke="#ac875c" stroke-width="9"/>
+  <path d="M14 0v300" stroke="#fff2da"/>
+  <g fill="#4a0404" font-family="Georgia, serif">
+    <text x="30" y="47" font-size="30" letter-spacing="-1">
+      <tspan x="30">900,000 games</tspan>
+      <tspan x="30" dy="31">of Yahtzee</tspan>
+    </text>
+    <defs>
+    <g id="die">
+      <path d="M1 23Q0 18 5 16L44 0Q49-2 54 1L91 18Q95 20 94 26L90 70Q89 74 84 77L49 94Q44 96 40 94L4 73Q0 70 0 65Z" fill="#fff2da" stroke="#4a0404" stroke-width="3"/>
+      <path d="m1 19 46 22-2 54L2 70Z"/>
+      <path d="m47 41 46-20-5 52-43 22z" fill="#b27149"/>
+      <path d="m2 20 45 21 45-20M47 41l-2 53" fill="none" stroke="#4a0404" stroke-width="2.5"/>
+      <ellipse cx="47" cy="20" rx="9.5" ry="5"/>
+      <g fill="#fff2da" transform="matrix(.9 .45 0 1 0 20)">
+        <circle cx="12" cy="12" r="5"/><circle cx="38" cy="12" r="5"/><circle cx="25" cy="26" r="5"/><circle cx="12" cy="39" r="5"/><circle cx="38" cy="39" r="5"/>
+      </g>
+      <g transform="matrix(.87 -.4 -.06 1 47 41)">
+        <circle cx="13" cy="13" r="5"/><circle cx="26" cy="26" r="5"/><circle cx="39" cy="39" r="5"/>
+      </g>
+    </g>
+    </defs>
+    <use href="#die" transform="translate(111 96) rotate(12 47 47) scale(.88)"/>
+    <use href="#die" transform="translate(46 135) rotate(-12 47 47)"/>
+    <path d="M30 257h190" stroke="#4a0404"/>
+    <text x="30" y="280" font-family="sans-serif" font-size="11" letter-spacing="1.4">SIMULATION</text>
+  </g>
+</svg>

@@ -110,28 +110,32 @@ cylinder([-3.36, 2.1, 1.29], 0.032, 0.092, brass, 0, 0, 0.016);
 box([-2.25, 1.33, -2.32], [2.34, 2.66, 0.09], walnut, 1, 2);
 for (const x of [-3.42, -1.08]) box([x, 1.38, -2.14], [0.09, 2.76, 0.55], timber, 1, 2);
 for (const y of [0.16, 0.94, 1.72, 2.53]) box([-2.25, y, -2.12], [2.45, 0.085, 0.64], timber, 1, 2);
-export const featuredBook = [-1.82, 2.995, 0.68, 0.85];
-const [bookX, bookY, bookWidth, bookHeight] = featuredBook;
-box([bookX, bookY, -2.13], [bookWidth, bookHeight, 0.035], burgundy, 2, 5);
-box([bookX, bookY, -2.07], [bookWidth - 0.025, bookHeight - 0.025, 0.09], ivory, 0, 5);
-box([bookX, bookY, -2.01], [bookWidth, bookHeight, 0.035], burgundy, 10, 5);
-box([bookX - bookWidth / 2 + 0.01, bookY, -2.07], [0.03, bookHeight, 0.13], burgundy, 2, 5);
+export const featuredBooks = [
+  { project: "slice-discovery", cover: "fairness-cover.svg?v=2", destination: 5, cloth: burgundy, x: -3.03 },
+  { project: "penguin-classification", cover: "penguin-cover.svg", destination: 9, cloth: teal, x: -2.25 },
+  { project: "yahtzee", cover: "yahtzee-cover.svg", destination: 10, cloth: [224 / 255, 198 / 255, 153 / 255], x: -1.47 }
+];
+export const coverBounds = featuredBooks.map(({ x }) => [x, 2.9625, 0.624, 0.78]);
+for (const [index, { cloth, destination }] of featuredBooks.entries()) {
+  const [x, y, width, height] = coverBounds[index];
+  box([x, y, -1.96], [width, height, 0.02], cloth, 2, destination);
+  box([x, y, -1.91], [width - 0.024, height - 0.024, 0.08], ivory, 0, destination);
+  box([x, y, -1.86], [width, height, 0.02], cloth, 15 + index, destination);
+  box([x - width / 2 + 0.01, y, -1.91], [0.02, height, 0.08], cloth, 2, destination);
+}
 const bookColors = [ivory, teal, burgundy, [0.66, 0.52, 0.39], [0.73, 0.72, 0.62], ink];
-for (const [row, count] of [[1.77, 12], [2.575, 3]]) {
-  let edge = -3.303;
-  for (let i = 0; i < count; i++) {
-    const height = 0.412 + (i * 5 % 7) * 0.034;
-    const width = 0.109 + (i * 3 % 5) * 0.025;
-    const x = edge + width / 2;
-    const spine = -1.887 + 0.02 * Math.sin(i);
-    const cloth = bookColors[(i + (row > 2 ? 1 : 0)) % 6];
-    box([x, row + height / 2, spine - 0.175], [width, height, 0.35], cloth, 2, 2);
-    box([x, row + height + 0.002, spine - 0.187], [width - 0.032, 0.004, 0.294], ivory, 0, 2);
-    for (const offset of [0.055, height - 0.05, height - 0.12]) {
-      box([x, row + offset, spine + 0.003], [width * 0.78, offset === height - 0.12 ? 0.042 : 0.012, 0.008], i % 6 === 0 ? walnut : honey, 0, 2);
-    }
-    edge += width + 0.013;
+let bookEdge = -3.303;
+for (let i = 0; i < 12; i++) {
+  const height = 0.412 + (i * 5 % 7) * 0.034;
+  const width = 0.109 + (i * 3 % 5) * 0.025;
+  const x = bookEdge + width / 2;
+  const spine = -1.887 + 0.02 * Math.sin(i);
+  box([x, 1.77 + height / 2, spine - 0.175], [width, height, 0.35], bookColors[i % 6], 2, 2);
+  box([x, 1.772 + height, spine - 0.187], [width - 0.032, 0.004, 0.294], ivory, 0, 2);
+  for (const offset of [0.055, height - 0.05, height - 0.12]) {
+    box([x, 1.77 + offset, spine + 0.003], [width * 0.78, offset === height - 0.12 ? 0.042 : 0.012, 0.008], i % 6 === 0 ? walnut : honey, 0, 2);
   }
+  bookEdge += width + 0.013;
 }
 for (let i = 0; i < 5; i++) box([-3.1 + i * 0.18, 1.22, -2.07], [0.13, 0.48 - i * 0.025, 0.35], bookColors[(i + 2) % 6], 0, 2);
 for (let i = 0; i < 3; i++) box([-1.59, 1.03 + i * 0.07, -2.05], [0.62, 0.055, 0.39], bookColors[i], 0, 2, 0.03 * i);

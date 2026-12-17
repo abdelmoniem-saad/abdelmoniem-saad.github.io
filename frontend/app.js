@@ -1,8 +1,9 @@
 import { BACKEND_URL } from "./config.js";
 import { renderBuilt } from "./built.js?v=17";
 import { loadGallery, readGallery } from "./gallery.js?v=20";
-import { mountSliceDemo } from "./slice-demo.js?v=13";
-import { mountYahtzeeHand } from "./yahtzee-demo.js?v=20";
+import { mountSliceDemo } from "./slice-demo.js?v=14";
+import { mountYahtzeeHand } from "./yahtzee-demo.js?v=21";
+import { mountPenguinStudy } from "./penguin-study.js?v=2";
 
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
@@ -48,7 +49,7 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=28").then(({ mountRoom }) => {
+  import("./room.js?v=29").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
@@ -103,6 +104,11 @@ function route() {
   else modeAddress.searchParams.set("view", "reading");
   viewMode.href = `${modeAddress.search || "?"}${location.hash || "#/room"}`;
   document.body.dataset.focus = active;
+  if (active !== "projects") {
+    document.querySelector(".back-projects").hidden = true;
+    document.querySelector("#project-overview").hidden = false;
+    for (const study of document.querySelectorAll(".project-story")) study.hidden = true;
+  }
   document.querySelector(".focus-panel").hidden = active === "room";
   panel.scrollTop = 0;
   document.querySelector(".room-scene").inert = active !== "room";
@@ -138,16 +144,33 @@ function route() {
 function showProject() {
   if (document.body.dataset.focus !== "projects") return;
   const slug = location.hash.split("/")[2] || "";
-  const target = /^[a-z0-9-]+$/.test(slug) ? document.getElementById(`project-${slug}`) : null;
+  const target = /^[a-z0-9-]+$/.test(slug) ? document.querySelector(`#project-${slug}:is(.project-entry, .project-story)`) : null;
+  const story = target?.classList.contains("project-story") || false;
+  const overview = document.querySelector("#project-overview");
+  const previous = document.querySelector(".project-story:not([hidden])");
+  overview.hidden = story;
+  document.querySelector(".back-projects").hidden = !story;
+  for (const study of document.querySelectorAll(".project-story")) study.hidden = study !== target;
   for (const entry of document.querySelectorAll(".project-entry")) entry.open = entry === target;
   document.querySelector("#projects-status").textContent = slug && !target ? "That project link was not found. Browse the projects below." : "";
-  if (!target) return;
-  document.title = [site.name, target.querySelector("h2").textContent].filter(Boolean).join(" | ");
+  if (!target) {
+    if (previous) overview.querySelector(`a[href="${previous.querySelector(".project-permalink").hash}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  const title = target.querySelector(story ? "h1" : "h2");
+  document.title = [site.name, title.textContent].filter(Boolean).join(" | ");
+  if (story) {
+    title.focus({ preventScroll: true });
+    return;
+  }
   target.querySelector("summary").focus({ preventScroll: true });
   if (!scrollPositions.has(location.hash)) requestAnimationFrame(() => {
     if (location.hash.split("/")[2] !== slug) return;
     if (readingMode || matchMedia("(max-width: 39.99rem)").matches) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 24);
-    else document.querySelector(".focus-panel").scrollTop = target.offsetTop - 24;
+    else {
+      const panel = document.querySelector(".focus-panel");
+      panel.scrollTop += target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 24;
+    }
   });
 }
 
@@ -371,63 +394,79 @@ async function renderProjects() {
   notice.textContent = "Loading projects...";
   retry.hidden = true;
   try {
-    const response = await fetch("data/projects.json?v=20", { signal: AbortSignal.timeout(12000) });
+    const response = await fetch("data/projects.json?v=21", { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Projects unavailable");
     const projects = await response.json();
     const list = document.createDocumentFragment();
-    for (const [index, project] of projects.entries()) {
+    const stories = document.createDocumentFragment();
+    const shelf = document.querySelector(".study-shelf");
+    for (const project of projects) {
       if (!project.title || !project.summary) continue;
-      const article = document.createElement("details");
-      article.className = "project-entry";
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.file)) continue;
+      const book = shelf.querySelector(`a[href="#/projects/${project.file}"]`);
+      const article = document.createElement(book ? "article" : "details");
+      article.className = book ? "project-story" : "project-entry";
       article.id = `project-${project.file}`;
-      const summary = document.createElement("summary");
-      const number = document.createElement("span");
-      number.className = "project-number";
-      number.textContent = String(index + 1).padStart(2, "0");
-      const heading = document.createElement("h2");
+      const heading = document.createElement(book ? "h1" : "h2");
       heading.textContent = project.title;
-      summary.append(number, heading);
-      if (project.file === "slice-discovery") {
-        article.classList.add("featured-study");
-        const cover = document.createElement("img");
-        cover.src = "fairness-cover.svg";
-        cover.alt = "How can overall error fall while one group's error rises?";
-        cover.width = 240;
-        cover.height = 300;
-        const action = document.createElement("span");
-        action.className = "featured-action";
-        action.textContent = "Open the case study";
-        summary.append(cover, action);
-      }
-      summary.addEventListener("click", event => {
-        event.preventDefault();
-        location.hash = article.open ? "/projects" : `/projects/${project.file}`;
-      });
       const detail = document.createElement("div");
       detail.className = "project-detail";
+      if (book) {
+        article.hidden = true;
+        heading.tabIndex = -1;
+        const category = document.createElement("p");
+        category.className = "eyebrow";
+        category.textContent = [project.category, project.dates].filter(Boolean).join(" / ");
+        const introduction = document.createElement("p");
+        introduction.className = "study-intro";
+        introduction.textContent = project.summary;
+        article.append(category, heading, introduction);
+        stories.append(article);
+      } else {
+        const summary = document.createElement("summary");
+        const number = document.createElement("span");
+        number.className = "project-number";
+        number.textContent = String(list.childElementCount + 1).padStart(2, "0");
+        summary.append(number, heading);
+        summary.addEventListener("click", event => {
+          event.preventDefault();
+          location.hash = article.open ? "/projects" : `/projects/${project.file}`;
+        });
+        article.append(summary);
+        for (const value of [project.category, project.dates, project.summary, project.tools]) {
+          if (!value) continue;
+          const element = document.createElement("p");
+          element.textContent = value;
+          detail.append(element);
+        }
+        list.append(article);
+      }
       const permalink = document.createElement("a");
       permalink.className = "project-permalink";
       permalink.href = `#/projects/${project.file}`;
       permalink.textContent = "Link to this project";
-      for (const [tag, value] of [["p", project.category], ["p", project.dates], ["p", project.summary], ["p", project.tools]]) {
-        if (!value) continue;
-        const element = document.createElement(tag);
-        element.textContent = value;
-        detail.append(element);
-      }
       if (project.file === "slice-discovery") mountSliceDemo(detail);
       if (project.file === "yahtzee") mountYahtzeeHand(detail);
+      if (project.file === "penguin-classification") mountPenguinStudy(detail);
       for (const part of project.caseStudy || []) {
         if (!part.heading || !part.text) continue;
         const section = document.createElement("section");
         section.className = "case-section";
-        const title = document.createElement("h3");
+        const title = document.createElement(book ? "h2" : "h3");
         title.textContent = part.heading;
         const paragraph = document.createElement("p");
         paragraph.textContent = part.text;
         section.append(title, paragraph);
         detail.append(section);
+      }
+      if (book) {
+        for (const text of [project.source, project.tools]) {
+          if (!text) continue;
+          const note = document.createElement("p");
+          note.className = "study-reference";
+          note.textContent = text;
+          detail.append(note);
+        }
       }
       if (project.caseStudy?.length) {
         const ask = document.createElement("a");
@@ -441,9 +480,11 @@ async function renderProjects() {
         detail.append(ask);
       }
       detail.append(permalink);
-      article.append(summary, detail);
-      list.append(article);
+      article.append(detail);
     }
+    for (const link of shelf.querySelectorAll("a")) link.hidden = !stories.getElementById(`project-${link.hash.split("/")[2]}`);
+    shelf.hidden = !stories.childElementCount;
+    document.querySelector("#project-stories").replaceChildren(stories);
     document.querySelector("#project-list").replaceChildren(list);
     projectsLoaded = true;
     notice.textContent = "";
