@@ -1,5 +1,5 @@
 import { needsContext, noteExcerpt, retrieveChunks } from "./retrieval.js";
-import { SYSTEM_PROMPT } from "./prompts.js";
+import { REPLY_STYLE, SYSTEM_PROMPT } from "./prompts.js";
 
 export async function* answerParts(stream) {
   const reader = stream.getReader();
@@ -144,7 +144,7 @@ export default {
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           ...body.history.slice(start),
-          { role: "user", content: `Retrieved evidence:\n${context}\n\nQuestion: ${body.message}` }
+          { role: "user", content: `Retrieved evidence:\n${context}\n\nQuestion: ${body.message}\n\n${REPLY_STYLE}` }
         ],
         stream: true,
         chat_template_kwargs: { enable_thinking: false },
