@@ -1,28 +1,89 @@
 [
   {
+    "file": "voice-lesion-triage",
+    "title": "Voice-based lesion triage",
+    "category": "Advanced machine learning",
+    "dates": "Fall 2026",
+    "tools": "PyTorch, XLSR-53, speaker-level cross-validation",
+    "summary": "Each recording session had three sounds, “ah”, “ee” and “oo”. We tested whether a model could use those vowels alone to rank sessions with a lesion-related diagnosis above sessions with other voice disorders.",
+    "question": "Why did the voice triage model flag six of seven positive sessions but still trail the reference on average precision?",
+    "caseStudy": [
+      {
+        "heading": "What the labels meant",
+        "text": "The positive group included malignant, premalignant and other tumour-associated diagnoses, some outside the larynx. Everyone in the comparison group had another voice disorder. The model used audio alone. Its score was never calibrated as a probability."
+      },
+      {
+        "heading": "What I built",
+        "text": "I extracted and cached XLSR-53 features on a GPU, then built the PyTorch models that combined the three vowels. I tested attention over time, an extra prediction task and adapting the last encoder block. I also exported the selected model and built an audio demo that checked its scores after reloading."
+      },
+      {
+        "heading": "The simpler model won on development data",
+        "text": "We kept each speaker in a single fold. More complex models sometimes ranked sessions well within a fold, but their scores shifted when we trained them again. Pooling predictions across folds gave the simple model an average precision of 0.075. No contextual model exceeded 0.034. The selected model averaged features over time for each vowel and joined them into one vector."
+      },
+      {
+        "heading": "Did we rank the sessions any better?",
+        "text": "Counting flags at one cutoff tells us little about the rest of the ranking. Average precision rewards a model for putting positive sessions near the top. On the holdout our model scored 0.066, compared with 0.074 for the retrained single-vowel reference. The 95% interval for the difference ran from -0.116 to 0.062. We couldn't establish an improvement."
+      },
+      {
+        "heading": "How far the result goes",
+        "text": "The seven positive sessions came from six speakers in a single database. We had already seen this holdout at an earlier milestone. We froze the final settings before using it again, but the results still need an external test. This study cannot establish clinical use."
+      }
+    ],
+    "source": "CSCE 4604 team project. Results from the final poster and presentation, using the Saarbruecken Voice Database."
+  },
+  {
     "file": "slice-discovery",
     "title": "Finding intersectional unfairness",
     "category": "Research / UCPH, TRUSTMIND, LNN LAB",
-    "dates": "April to June 2026",
+    "dates": "April to June 2026, updated November 2026",
     "tools": "Slice discovery, synthetic benchmarking, out-of-fold evaluation",
-    "summary": "Can a model make fewer mistakes overall while getting worse for one group? I reviewed five approaches to slice discovery and designed a benchmark using 200,000 US Census records.",
-    "question": "Why did overall error fall while the target group's error rose in the Census benchmark?",
+    "summary": "Can a model make fewer mistakes overall while getting worse for one group? I reviewed five approaches to slice discovery and built a benchmark with 195,665 California records from the 2018 American Community Survey.",
+    "question": "Why did changing SliceLine's alpha from 0.99 to 0.999 recover the group at a gap of 0.6?",
     "caseStudy": [
       {
-        "heading": "How the benchmark hid a failure",
-        "text": "The experiment kept the income labels and the train/test split fixed. It added one shortcut feature, then refit the classifier. In the stronger setting, the shortcut agreed with the label about 90% of the time for other records and 10% for the target: Black women in the 25 to 35 age bin. Planting the failure gave each search method a known group to find."
+        "heading": "A known group to find",
+        "text": "I kept the income labels and train/test split fixed, added one shortcut feature and refit the classifier. In the strongest setting, the shortcut agreed with the label 90% of the time outside the target and 10% inside it. That made the agreement gap 0.8. The target was Black women aged 25 through 34, with 188 records in the test set."
       },
       {
-        "heading": "Two error rates moved in opposite directions",
-        "text": "Across the test set, error fell from 18.1% to 8.13%. For the 188 records in the target group, it rose from 11.7% to 38.3%. The shortcut helped enough other predictions for the overall score to improve. These figures describe the synthetic intervention."
+        "heading": "The first run",
+        "text": "Overall error fell from 18.1% to 8.13%. In those 188 records it rose from 11.7% to 38.3%. I had planted that failure to check whether the methods could find it. These figures describe the intervention."
       },
       {
-        "heading": "Why leave a group out?",
-        "text": "One method, a tabular adaptation of BGGN, learned to score groups by the drop in balanced accuracy. When it trained and scored on the same 55 groups, the planted target came first. In a second check, each group received a score from a model trained on the other 54. The target fell to 22nd. I use that second ranking here because it tests whether the method could recognize a group whose measured drop it had never seen."
+        "heading": "What changed when I repeated it",
+        "text": "I ran five random seeds at each of five agreement gaps. As the gap widened from 0.4 to 0.8, the group's average error rose from 16.6% to 34.3%. Overall error fell from 15.7% to 8.0%. At a gap of 0.7, exhaustive search ranked the group first every time. SliceLine missed it in all five runs until I changed alpha from 0.99 to 0.999.",
+        "sweep": true
       },
       {
-        "heading": "What changed with a weaker shortcut?",
-        "text": "With the stronger signal, exhaustive search and SliceLine both ranked the exact group first. With the agreement gap reduced from 0.8 to 0.6, exhaustive search still found it first, SliceLine missed it in ten, and BGGN recovered it between sixth and tenth. An investigator who could inspect only five groups would have found the target with exhaustive search alone in the weaker run."
+        "heading": "Why a small group could disappear",
+        "text": "SliceLine penalizes small groups. For 188 of 39,133 test records, that penalty could outweigh the high error rate and push the score below zero. The group then failed the scoring rule before search pruning mattered. At a gap of 0.6, the minimum alpha for a positive score averaged 0.9955. I knew the hidden group when I tuned alpha. In a real audit I wouldn't have that answer key."
+      },
+      {
+        "heading": "A ranking that didn't hold up",
+        "text": "I also checked a tabular version of BGGN. It ranked the target first when trained and scored on the same 55 groups. Training on the other 54 put the target 22nd in the original strong run and ninth at a weaker gap of 0.6. Across five seeds the median ranks were 23 and 24. The apparent improvement depended on the random seed."
+      }
+    ],
+    "source": "Original benchmark and November 30, 2026 follow-up. The table uses saved results from the bias strength sweep."
+  },
+  {
+    "file": "tuned-in",
+    "title": "Tuned In",
+    "category": "Data mining",
+    "dates": "Fall 2026",
+    "tools": "Python, fNIRS, SVM, random forests, Bayesian networks, Apriori",
+    "summary": "Can body and brain signals tell how hard someone is working to remember a letter? In one task, participants compared it with the previous letter. In the harder task, they had to look back three places.",
+    "question": "Why did behavior outperform the body and brain sensors in Tuned In?",
+    "caseStudy": [
+      {
+        "heading": "One participant out at a time",
+        "text": "Five of eleven participants in the public PhysioNet study had usable recordings. We trained on four people and tested on the fifth, rotating through all five. Across 160 blocks, the combined sensors identified 49 of 80 easy blocks and 50 of 80 hard blocks. That gave 61.9% balanced accuracy, the same as the best result for either signal source alone."
+      },
+      {
+        "heading": "What the higher score measured",
+        "text": "A model using responses reached 90.6%. Reaction time and mistakes already reflect task performance. That score says little about what sensors alone can pick up. The report also flags five zero accuracy values affected by an answer-key mismatch."
+      },
+      {
+        "heading": "The playlist had a catch",
+        "text": "The calming music always came first. A model that could tell the two sessions apart might have picked up practice or fatigue. The experiment leaves those explanations open."
       }
     ]
   },
@@ -179,6 +240,23 @@
     "dates": "Spring 2025",
     "tools": "Python, confidence intervals, hypothesis tests",
     "summary": "Coauthored an analysis of 50 heart disease records using descriptive statistics, confidence intervals, and tests for means, proportions, and variances. Small-sample associations do not establish clinical or causal conclusions."
+  },
+  {
+    "file": "spousal-maintenance",
+    "title": "Spousal maintenance in Egyptian family courts",
+    "category": "ARIC 2098 research paper",
+    "summary": "A court awards a woman support. When does she receive the money? This paper follows a claim for spousal maintenance, or nafaqa, from evidence of income to collection.",
+    "question": "Why did the family courts paper propose tracking payments after a maintenance award?",
+    "caseStudy": [
+      {
+        "heading": "Who disappears from the count?",
+        "text": "In a study by Al-Sharmani cited in the paper, three of 19 women with completed maintenance cases could not collect. The cases covered both spousal and child maintenance. Anyone still waiting for a case to finish fell outside that count."
+      },
+      {
+        "heading": "What to measure next",
+        "text": "The paper proposes tracking the time to first payment, the share of each monthly award received and any further claims for unpaid support. It also suggests following open cases and separating spousal support from child support."
+      }
+    ]
   },
   {
     "file": "arab-resistance-music",

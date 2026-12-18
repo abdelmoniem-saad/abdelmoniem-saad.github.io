@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 240 300">
+  <rect width="240" height="300" fill="#b4c9bb"/>
+  <path d="M7 0v300" stroke="#728e80" stroke-width="9"/>
+  <path d="M14 0v300" stroke="#e7e7cf"/>
+  <g fill="#002526" font-family="Georgia, serif">
+    <text x="30" y="49" font-size="32" letter-spacing="-1.1">
+      <tspan x="30">Voice-based</tspan>
+      <tspan x="30" dy="34">lesion triage</tspan>
+    </text>
+    <g font-style="italic" font-size="22">
+      <text x="30" y="135">a</text>
+      <text x="30" y="182">i</text>
+      <text x="30" y="229">u</text>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-linejoin="round">
+      <defs>
+        <path id="trace" d="M54 0C76 0 79 -4 91 0S106 25 125 0 151 -21 166 0 193 0 221 0"/>
+        <g id="band">
+          <use href="#trace"/>
+          <use href="#trace" transform="scale(1 .72)"/>
+          <use href="#trace" transform="scale(1 .48)"/>
+          <use href="#trace" transform="scale(1 .24)"/>
+          <use href="#trace" transform="scale(1 -.24)"/>
+          <use href="#trace" transform="scale(1 -.48)"/>
+          <use href="#trace" transform="scale(1 -.72)"/>
+          <use href="#trace" transform="scale(1 -1)"/>
+        </g>
+      </defs>
+      <use href="#band" transform="translate(0 129)" color="#003d40" stroke-width="1.8"/>
+      <use href="#band" transform="translate(0 176) scale(1 .8)" color="#4a0404" stroke-width="2"/>
+      <use href="#band" transform="translate(0 223) scale(1 -1.1)" color="#003d40" stroke-width="1.6"/>
+      <path d="M30 257h190" stroke="#003d40"/>
+    </g>
+    <text x="30" y="280" font-family="sans-serif" font-size="11" letter-spacing="1.4">MACHINE LEARNING</text>
+  </g>
+</svg>

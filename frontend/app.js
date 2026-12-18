@@ -53,7 +53,7 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=33").then(({ mountRoom }) => {
+  import("./room.js?v=34").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
   }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
@@ -440,7 +440,7 @@ async function renderProjects() {
   notice.textContent = "Loading projects...";
   retry.hidden = true;
   try {
-    const response = await fetch("data/projects.json?v=21", { signal: AbortSignal.timeout(12000) });
+    const response = await fetch("data/projects.json?v=22", { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Projects unavailable");
     const projects = await response.json();
     const list = document.createDocumentFragment();
@@ -491,6 +491,7 @@ async function renderProjects() {
       permalink.className = "project-permalink";
       permalink.href = `#/projects/${project.file}`;
       permalink.textContent = "Link to this project";
+      if (project.file === "voice-lesion-triage") detail.append(document.querySelector("#voice-study").content.cloneNode(true));
       if (project.file === "slice-discovery") mountSliceDemo(detail);
       if (project.file === "yahtzee") mountYahtzeeHand(detail);
       if (project.file === "penguin-classification") mountPenguinStudy(detail);
@@ -503,6 +504,7 @@ async function renderProjects() {
         const paragraph = document.createElement("p");
         paragraph.textContent = part.text;
         section.append(title, paragraph);
+        if (part.sweep) section.append(document.querySelector("#slice-sweep").content.cloneNode(true));
         detail.append(section);
       }
       if (book) {

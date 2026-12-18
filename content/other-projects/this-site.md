@@ -36,7 +36,7 @@ Plain HTML, CSS, and JavaScript, with GitHub Pages and a Cloudflare Worker as th
 
 Only curated public notes go to Cloudflare. Workers AI Free shares a daily allowance of 10,000 neurons across indexing and answers. Requests stop when it runs out.
 
-The retrieval check uses 21 authored English questions. It counts how often the expected note ranks in the top one, three or four. Arabic retrieval is untested.
+The retrieval check uses 30 authored English questions. It counts how often the expected note ranks in the top one, three or four. Arabic retrieval is untested.
 
 On November 17, 2026, a simulated reader supplied eight questions before seeing the notes. On the live site, the relevant note ranked first on six turns and second on one. The eighth asked for an undocumented personal detail and Ask admitted the gap. The penguin reply used the second-ranked note correctly. The Yahtzee follow-up kept the topic but described variation across strategy averages as variation in scores. Getting the right source still leaves room for a misleading answer.
 

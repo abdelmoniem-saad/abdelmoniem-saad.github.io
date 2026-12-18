@@ -19,5 +19,14 @@
   {"question": "Which subgroup search method still ranked the target first when the shortcut was weaker?", "expected_file": "resume-projects/slice-discovery.md"},
   {"question": "Was the 40% score for younger part-time workers a real finding or an example on the website?", "expected_file": "resume-projects/slice-discovery.md"},
   {"question": "What is his Egyptian football game built with, and is it finished?", "expected_file": "resume-projects/egyptian-football.md"},
-  {"question": "How did his RNA expression work connect to protein structure analysis?", "expected_file": "resume-projects/rna-protein-analysis.md"}
+  {"question": "How did his RNA expression work connect to protein structure analysis?", "expected_file": "resume-projects/rna-protein-analysis.md"},
+  {"question": "What did he personally build for voice-based lesion triage?", "expected_file": "other-projects/voice-lesion-triage.md"},
+  {"question": "How many positive recordings did the vowel model flag at 0.5 and at 0.0125?", "expected_file": "other-projects/voice-lesion-triage.md"},
+  {"question": "Did the three-vowel system beat the reference on holdout average precision?", "expected_file": "other-projects/voice-lesion-triage.md"},
+  {"question": "Were the lesion scores tested on new speakers from another database?", "expected_file": "other-projects/voice-lesion-triage.md"},
+  {"question": "Why did SliceLine miss the worst group even at an agreement gap of 0.7?", "expected_file": "resume-projects/slice-discovery.md"},
+  {"question": "Did BGGN still improve in the five-seed bias strength sweep?", "expected_file": "resume-projects/slice-discovery.md"},
+  {"question": "Did combining brain and body signals help predict working memory load in Tuned In?", "expected_file": "other-projects/tuned-in.md"},
+  {"question": "Could the music experiment separate the effect of the soundtrack from practice or fatigue?", "expected_file": "other-projects/tuned-in.md"},
+  {"question": "Why does the Egyptian family courts paper distinguish a maintenance award from receiving payment?", "expected_file": "other-projects/spousal-maintenance.md"}
 ]

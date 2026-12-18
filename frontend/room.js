@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=30";
+import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=31";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -62,8 +62,8 @@ export function mountRoom(canvas, framePhotos) {
     flat in float vDestination;
     uniform sampler2D uDepth;
     uniform sampler2D uLaptop;
-    uniform sampler2D uBookCovers[3];
-    uniform vec4 uBookBounds[3];
+    uniform sampler2D uBookCovers[4];
+    uniform vec4 uBookBounds[4];
     uniform sampler2D uPhotos[3];
     uniform vec4 uFrames[3];
     uniform vec3 uPhotoRatios;
@@ -164,14 +164,15 @@ export function mountRoom(canvas, framePhotos) {
         pigment = texture(uLaptop, uv).rgb + grain * 0.016;
       }
       bool albumPrint = vMaterial > 7.5;
-      bool cover = vMaterial >= 15.0 && vMaterial <= 17.0 && normal.z > 0.5;
+      bool cover = vMaterial >= 15.0 && vMaterial <= 18.0 && normal.z > 0.5;
       if (cover) {
         int book = int(vMaterial) - 15;
         vec4 bounds = uBookBounds[book];
         vec2 uv = (vPosition.xy - bounds.xy) / bounds.zw + 0.5;
         if (book == 0) pigment = texture(uBookCovers[0], uv).rgb;
         else if (book == 1) pigment = texture(uBookCovers[1], uv).rgb;
-        else pigment = texture(uBookCovers[2], uv).rgb;
+        else if (book == 2) pigment = texture(uBookCovers[2], uv).rgb;
+        else pigment = texture(uBookCovers[3], uv).rgb;
       } else if (vMaterial > 4.5 && vMaterial < 9.5 && (albumPrint ? normal.y : normal.z) > 0.5) {
         int index = int(vMaterial) - (albumPrint ? 8 : 5);
         vec4 frame = uFrames[index];
@@ -320,7 +321,7 @@ export function mountRoom(canvas, framePhotos) {
   gl.uniform1iv(uniforms["uPhotos[0]"], [1, 2, 3]);
   gl.uniform4fv(uniforms["uFrames[0]"], roomFrames.flatMap(([x, y, width, height]) => [x, y, width - 0.27, height - 0.28]));
   gl.uniform3fv(uniforms.uPhotoRatios, [1, 1, 1]);
-  gl.uniform1iv(gl.getUniformLocation(program, "uBookCovers[0]"), [4, 5, 6]);
+  gl.uniform1iv(gl.getUniformLocation(program, "uBookCovers[0]"), [4, 5, 6, 7]);
   gl.uniform4fv(gl.getUniformLocation(program, "uBookBounds[0]"), coverBounds.flat());
   gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.DEPTH_TEST);
@@ -544,8 +545,8 @@ export function mountRoom(canvas, framePhotos) {
   display.height = 320;
   const ink = display.getContext("2d");
   const plates = new Image();
-  gl.uniform1i(gl.getUniformLocation(program, "uLaptop"), 7);
-  gl.activeTexture(gl.TEXTURE7);
+  gl.uniform1i(gl.getUniformLocation(program, "uLaptop"), 8);
+  gl.activeTexture(gl.TEXTURE8);
   gl.bindTexture(gl.TEXTURE_2D, screenTexture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -577,7 +578,7 @@ export function mountRoom(canvas, framePhotos) {
       if (plates.naturalWidth) ink.drawImage(plates, 64 * plate, 0, 64, 64, 196, 30, 120, 120);
       ink.fillText(topic, 256, 216);
     }
-    gl.activeTexture(gl.TEXTURE7);
+    gl.activeTexture(gl.TEXTURE8);
     gl.bindTexture(gl.TEXTURE_2D, screenTexture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, display);

@@ -7,8 +7,8 @@
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
   <link rel="icon" href="monogram.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=39">
-  <script src="app.js?v=35" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=40">
+  <script src="app.js?v=36" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +34,7 @@
         <p class="room-loading" role="status">Loading the room. You can use the navigation above.</p>
         <a class="room-object object-laptop" href="#/ask" aria-label="Open laptop: ask about Abdelmoniem"><span class="object-number" aria-hidden="true">01<span class="object-plus">+</span></span><span class="object-label">The laptop<span>Ask a question</span></span></a>
         <a class="room-object object-projects" href="#/projects" aria-label="Open project shelf"><span class="object-number" aria-hidden="true">02<span class="object-plus">+</span></span><span class="object-label">The bookshelf<span>Projects &amp; research</span></span></a>
+        <a class="room-object book-hotspot voice-book" href="#/projects/voice-lesion-triage" aria-label="Voice-based lesion triage"><span class="book-tooltip">What can three vowels reveal?</span></a>
         <a class="room-object book-hotspot fairness-book" href="#/projects/slice-discovery" aria-label="Finding intersectional unfairness"><span class="book-tooltip">How can overall error fall while one group's error rises?</span></a>
         <a class="room-object book-hotspot penguin-book" href="#/projects/penguin-classification" aria-label="A perfect training score, penguin classification"><span class="book-tooltip">Which model would you trust with a new penguin?</span></a>
         <a class="room-object book-hotspot yahtzee-book" href="#/projects/yahtzee" aria-label="900,000 games of Yahtzee"><span class="book-tooltip">Which dice would you keep?</span></a>
@@ -51,7 +52,8 @@
       <button id="site-retry" class="retry-load" type="button" hidden>Retry introduction</button>
       <div class="reading-introduction" hidden>
         <p>Explore the work, photographs, and project notes at your own pace.</p>
-        <a href="#/projects/slice-discovery">Read the featured study on intersectional unfairness</a>
+        <a href="#/projects/voice-lesion-triage">Compare cutoffs in voice-based lesion triage</a>
+        <a href="#/projects/slice-discovery">Read the updated study on intersectional unfairness</a>
         <a href="#/projects">Explore projects</a>
         <a href="#/exchange">Browse photographs</a>
         <a href="#/exchange/album" class="album-reading-link">Open photo album</a>
@@ -161,6 +163,10 @@
         <p class="eyebrow">02 / The project shelf</p>
         <h1 tabindex="-1">Projects &amp; research</h1>
         <div class="study-shelf" role="group" aria-label="Interactive studies" hidden>
+          <a href="#/projects/voice-lesion-triage" aria-label="Compare thresholds in the voice-based lesion triage study">
+            <img src="voice-cover.svg" alt="Voice-based lesion triage" width="240" height="300" loading="lazy">
+            <span>Compare cutoffs</span>
+          </a>
           <a href="#/projects/slice-discovery" aria-label="Find a subgroup in the fairness study">
             <img src="fairness-cover.svg?v=2" alt="Finding intersectional unfairness" width="240" height="300" loading="lazy">
             <span>Find a subgroup</span>
@@ -177,6 +183,40 @@
         <div id="project-list"></div>
       </div>
       <div id="project-stories"></div>
+      <template id="voice-study">
+        <section class="voice-study">
+          <p class="demo-eyebrow">Saved results / 252 sessions</p>
+          <h2>What did the cutoff change?</h2>
+          <p>Seven sessions had a lesion-related label. Switch the cutoff to see how many of those seven the model flagged.</p>
+          <fieldset>
+            <legend>Score cutoff</legend>
+            <label><input type="radio" name="voice-cutoff" value="0.5">Fixed at 0.5</label>
+            <label><input type="radio" name="voice-cutoff" value="0.0125" checked>Tuned to 0.0125</label>
+          </fieldset>
+          <div class="voice-count" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <output aria-live="polite">
+            <span class="voice-fixed"><strong>0 of 7 flagged</strong>Every positive session scored below 0.5. A score halfway up the scale didn't mean a 50% chance of a lesion.</span>
+            <span class="voice-selected"><strong>6 of 7 flagged</strong>We chose 0.0125 using development data. At that cutoff, the model also flagged about 39% of the other 245 sessions.</span>
+          </output>
+          <p class="demo-limitation">At its own cutoff, the single-vowel reference flagged 4 of 7 positives and about 34% of negatives. Neither model was clinically validated in this study.</p>
+        </section>
+      </template>
+      <template id="slice-sweep">
+        <table class="sweep-table">
+          <caption>Runs that placed the group in SliceLine's top ten</caption>
+          <thead><tr><th scope="col">Gap</th><th scope="col">Alpha 0.99</th><th scope="col">Alpha 0.999</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0.4</th><td>0 of 5</td><td>0 of 5</td></tr>
+            <tr><th scope="row">0.5</th><td>0 of 5</td><td>1 of 5</td></tr>
+            <tr><th scope="row">0.6</th><td>0 of 5</td><td>5 of 5</td></tr>
+            <tr><th scope="row">0.7</th><td>0 of 5</td><td>5 of 5</td></tr>
+            <tr><th scope="row">0.8</th><td>5 of 5</td><td>5 of 5</td></tr>
+          </tbody>
+        </table>
+        <p class="study-reference">Five seeds per gap. Minimum support 30, level 3. Alpha controls how heavily SliceLine penalizes small groups.</p>
+      </template>
       <template id="penguin-study">
         <section class="model-study" aria-labelledby="model-question">
           <h2 id="model-question">Which model would you trust with a new penguin?</h2>
