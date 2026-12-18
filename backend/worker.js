@@ -1,4 +1,4 @@
-import { retrieveChunks } from "./retrieval.js";
+import { needsContext, noteExcerpt, retrieveChunks } from "./retrieval.js";
 import { SYSTEM_PROMPT } from "./prompts.js";
 
 export async function* answerParts(stream) {
@@ -112,8 +112,19 @@ export default {
     }
     console.info(JSON.stringify({ question: body.message, timestamp: new Date().toISOString() }));
     try {
-      const previous = body.history.findLast(item => item.role === "user");
-      const query = previous ? previous.content + "\n" + body.message : body.message;
+      const questions = [body.message.trim()];
+      let start = body.history.length;
+      if (needsContext(body.message)) {
+        for (let i = body.history.length - 1; i >= 0; i--) {
+          const turn = body.history[i];
+          if (turn.role !== "user") continue;
+          start = i;
+          questions.unshift(turn.content.trim());
+          if (questions.length === 4 || !needsContext(turn.content)) break;
+        }
+      }
+      if (questions.length === 4) questions.splice(1, 1);
+      const query = questions.join("\n");
       const chunks = await retrieveChunks(query, env.AI);
       headers.set("Content-Type", "text/plain; charset=utf-8");
       if (!chunks.length) return new Response("I don't have that information.", { headers });
@@ -121,11 +132,10 @@ export default {
         const source = String(chunk.metadata.source || "").slice(0, 160);
         const title = chunk.text.match(/^#+\s+(.+)$/m)?.[1] || "Project note";
         const project = source.match(/^(?:resume-projects|other-projects)\/([a-z0-9-]+)\.md$/)?.[1] || "";
-        const excerpt = chunk.text.replace(/^#+[^\n]*\n/gm, "").replace(/\s+/g, " ").trim();
         return {
           source,
           title: title.slice(0, 100),
-          excerpt: excerpt.length > 260 ? excerpt.slice(0, 257).replace(/\s+\S*$/, "") + "..." : excerpt,
+          excerpt: noteExcerpt(chunk.text, body.message, query),
           project: project === "this-site" ? "" : project
         };
       });
@@ -133,7 +143,7 @@ export default {
       const upstream = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          ...body.history,
+          ...body.history.slice(start),
           { role: "user", content: `Retrieved evidence:\n${context}\n\nQuestion: ${body.message}` }
         ],
         stream: true,
