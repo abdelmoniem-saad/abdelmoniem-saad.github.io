@@ -18,7 +18,7 @@ I use retrieval-augmented generation (RAG): find relevant notes, then ask a mode
 
 ## 3. Choose an embedding model
 
-Qwen3 Embedding 0.6B on Workers AI, with 1,024-dimensional vectors. Alternatives considered: A paid embedding API, or running MiniLM locally for visitor queries. Reason: The zero-cost requirement rules out paid APIs. Qwen supports longer inputs and multilingual retrieval without hosting model weights myself. Those capabilities still need testing on my content.
+Qwen3 Embedding 0.6B on Workers AI produces 1,024-dimensional vectors. I considered a paid embedding API and local MiniLM. Qwen supports longer inputs and multilingual retrieval without hosting model weights myself.
 
 ## 4. Keep search simple
 
@@ -36,10 +36,12 @@ Plain HTML, CSS, and JavaScript, with GitHub Pages and a Cloudflare Worker as th
 
 Only curated public notes go to Cloudflare. Workers AI Free shares a daily allowance of 10,000 neurons across indexing and answers. Requests stop when it runs out.
 
-The retrieval check uses 30 authored English questions. It counts how often the expected note ranks in the top one, three or four. Arabic retrieval is untested.
+The retrieval check uses 30 authored English questions. It counts how often the expected note ranks in the top one, three or four.
 
-On November 17, 2026, a simulated reader supplied eight questions before seeing the notes. On the live site, the relevant note ranked first on six turns and second on one. The eighth asked for an undocumented personal detail and Ask admitted the gap. The penguin reply used the second-ranked note correctly. The Yahtzee follow-up kept the topic but described variation across strategy averages as variation in scores. Getting the right source still leaves room for a misleading answer.
+On November 17, 2026 a simulated reader supplied eight questions. In the live test the relevant note ranked first six times and second once. Ask acknowledged an undocumented personal detail. The penguin reply used the second note correctly, but a Yahtzee follow-up blurred variation across strategy averages with variation in scores.
 
-In the first local Gemma trial, the Yahtzee follow-up still said “variation in scores.” I asked the model to name what was averaged and switched off thinking mode. On the repeat it identified variation across strategy means and gave the High Value and Straight Focus averages correctly. This was one conversation with revised notes.
+With revised notes, explicit averaging instructions and thinking off, Gemma distinguished strategy means and gave both reroll averages correctly.
+
+On December 21, 2026 a separate Gemma request generated ten questions from titles and topic instructions, including three in Egyptian Arabic. In the first local trial all nine source-based turns retrieved the necessary notes in the top four. Eight of ten replies passed a review for accuracy and relevance. One Arabic follow-up confused slice rankings and a Yahtzee follow-up repeated itself. This small check shares a model with Ask.
 
 Source: the website implementation, recorded design decisions, live answer review and local follow-up check.

@@ -7,8 +7,8 @@
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
   <link rel="icon" href="monogram.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=40">
-  <script src="app.js?v=36" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=42">
+  <script src="app.js?v=38" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,6 +41,7 @@
         <a class="room-object object-gallery" href="#/exchange" aria-label="Open gallery wall"><span class="object-number" aria-hidden="true">03<span class="object-plus">+</span></span><span class="object-label">The gallery<span>Lake Como &amp; Prague</span></span></a>
         <a class="room-object object-album" href="#/exchange/album" aria-label="Open photo album"><span class="object-number" aria-hidden="true">04<span class="object-plus">+</span></span><span class="object-label">Photo album<span>Turn the pages</span></span></a>
         <button type="button" class="room-switch wall-clock" aria-label="Change the time of day"><span>Change the time of day</span></button>
+        <button type="button" class="room-switch curtains" aria-label="Close curtains"><span>Close curtains</span></button>
         <button type="button" class="room-switch desk-light" aria-label="Desk lamp" aria-pressed="true"><span>Desk lamp</span></button>
         <button type="button" class="room-switch pendant-light" aria-label="Hanging lamp" aria-pressed="true"><span>Hanging lamp</span></button>
       </div>
@@ -62,6 +63,7 @@
     </section>
     <div class="focus-panel" hidden>
       <div class="view-return">
+        <a class="back-experiment" hidden></a>
         <a class="back-projects" href="#/projects" hidden>All projects</a>
         <a class="back-room" href="#/room">Back to room <kbd>Esc</kbd></a>
       </div>
@@ -80,6 +82,7 @@
           <p id="waiting" role="status" hidden></p>
         </div>
         <div class="ask-compose">
+          <button id="project-suggestion" type="submit" form="chat-form" formnovalidate hidden></button>
           <form id="chat-form">
             <div class="question-field">
               <label class="visually-hidden" for="message">Your question</label>
@@ -204,18 +207,41 @@
         </section>
       </template>
       <template id="slice-sweep">
-        <table class="sweep-table">
-          <caption>Runs that placed the group in SliceLine's top ten</caption>
-          <thead><tr><th scope="col">Gap</th><th scope="col">Alpha 0.99</th><th scope="col">Alpha 0.999</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">0.4</th><td>0 of 5</td><td>0 of 5</td></tr>
-            <tr><th scope="row">0.5</th><td>0 of 5</td><td>1 of 5</td></tr>
-            <tr><th scope="row">0.6</th><td>0 of 5</td><td>5 of 5</td></tr>
-            <tr><th scope="row">0.7</th><td>0 of 5</td><td>5 of 5</td></tr>
-            <tr><th scope="row">0.8</th><td>5 of 5</td><td>5 of 5</td></tr>
-          </tbody>
-        </table>
-        <p class="study-reference">Five seeds per gap. Minimum support 30, level 3. Alpha controls how heavily SliceLine penalizes small groups.</p>
+        <section class="sweep" aria-labelledby="sweep-title">
+          <p class="demo-eyebrow">Census benchmark / 25 runs</p>
+          <h2 id="sweep-title">Who pays for a better average?</h2>
+          <p>I added a shortcut that matched the true income label more often outside a group of 188 people. Move the slider to widen that gap. Each point averages five runs.</p>
+          <div class="sweep-legend" aria-hidden="true">
+            <span>Group error<strong></strong></span>
+            <span>Overall error<strong></strong></span>
+          </div>
+          <div class="sweep-plot" aria-hidden="true">
+            <div class="sweep-scale"><span>40%</span><span>30%</span><span>20%</span><span>10%</span><span>0%</span></div>
+            <svg viewBox="0 0 320 160" preserveAspectRatio="none" focusable="false">
+              <path class="sweep-grid" d="M0 0H320 M0 40H320 M0 80H320 M0 120H320 M0 160H320"/>
+              <path class="sweep-area"/>
+              <path class="sweep-guide" d="M0 0V160"/>
+              <polyline class="sweep-group"/>
+              <polyline class="sweep-all"/>
+              <g class="sweep-points"></g>
+            </svg>
+          </div>
+          <div class="sweep-control">
+            <input type="range" id="sweep-gap" min="0.4" max="0.8" step="0.1" value="0.6" aria-describedby="sweep-summary">
+            <div class="sweep-ticks" aria-hidden="true"></div>
+          </div>
+          <label for="sweep-gap">Agreement gap</label>
+          <output id="sweep-summary" for="sweep-gap" aria-live="polite" aria-atomic="true"></output>
+          <details>
+            <summary>See all five settings</summary>
+            <table class="sweep-table">
+              <caption>Mean error and runs in SliceLine's top ten by alpha</caption>
+              <thead><tr><th scope="col">Gap</th><th scope="col">Group</th><th scope="col">Overall</th><th scope="col">0.99</th><th scope="col">0.999</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p class="study-reference">The last two columns count how often SliceLine ranked the group in its top ten. Raising alpha reduces the penalty for small groups. The model's predictions stay the same. Minimum support 30, level 3.</p>
+          </details>
+        </section>
       </template>
       <template id="penguin-study">
         <section class="model-study" aria-labelledby="model-question">

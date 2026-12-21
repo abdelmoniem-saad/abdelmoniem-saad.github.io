@@ -1,4 +1,4 @@
-export function mountPenguinStudy(container) {
+export function mountPenguinStudy(container, suggest) {
   const study = document.querySelector("#penguin-study").content.cloneNode(true);
   const choices = study.querySelectorAll(".model-choices button");
   const result = study.querySelector("#model-result");
@@ -12,6 +12,9 @@ export function mountPenguinStudy(container) {
     result.hidden = false;
     check.textContent = "Start again";
     check.setAttribute("aria-expanded", "true");
+    if (choice?.value === "regression") suggest("I chose regression for its zero training error on penguins. Why did it lose to FLDA in validation?", "Why did regression lose its lead?");
+    else if (choice) suggest("I chose FLDA for the penguins. How much better was it on held-out birds, and what does that tell us?", "How much better was FLDA?");
+    else suggest("Why did the two penguin models switch places in leave-one-out validation?", "What changed when each bird was left out?");
     verdict.focus({ preventScroll: true });
     result.scrollIntoView({ block: "nearest" });
   }
@@ -22,6 +25,7 @@ export function mountPenguinStudy(container) {
       return;
     }
     result.hidden = true;
+    suggest();
     for (const button of choices) button.setAttribute("aria-pressed", "false");
     check.textContent = "See both results";
     check.setAttribute("aria-expanded", "false");

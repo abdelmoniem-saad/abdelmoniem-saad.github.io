@@ -1,7 +1,17 @@
+const manifests = new Map();
+
 export async function readGallery(path) {
-  const response = await fetch(path + "?v=2", { signal: AbortSignal.timeout(12000) });
-  if (!response.ok) throw new Error("Gallery unavailable");
-  const manifest = await response.json();
+  if (!manifests.has(path)) {
+    const pending = fetch(path + "?v=2", { signal: AbortSignal.timeout(12000) }).then(response => {
+      if (!response.ok) throw new Error("Gallery unavailable");
+      return response.json();
+    }).catch(error => {
+      manifests.delete(path);
+      throw error;
+    });
+    manifests.set(path, pending);
+  }
+  const manifest = await manifests.get(path);
   const groups = (Array.isArray(manifest.groups) ? manifest.groups : []).map(group => ({
     ...group,
     photos: (Array.isArray(group.photos) ? group.photos : []).filter(photo => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(photo.file) && typeof photo.alt === "string" && photo.alt.trim() && Number.isInteger(photo.w) && Number.isInteger(photo.h) && photo.w > 0 && photo.h > 0)

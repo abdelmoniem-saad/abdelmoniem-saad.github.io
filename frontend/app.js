@@ -1,13 +1,17 @@
 import { BACKEND_URL } from "./config.js";
 import { mountCaret } from "./ask-caret.js?v=1";
-import { renderBuilt } from "./built.js?v=17";
-import { loadGallery, readGallery } from "./gallery.js?v=21";
-import { mountSliceDemo } from "./slice-demo.js?v=14";
-import { mountYahtzeeHand } from "./yahtzee-demo.js?v=21";
-import { mountPenguinStudy } from "./penguin-study.js?v=2";
+import { renderBuilt } from "./built.js?v=18";
+import { loadGallery, readGallery } from "./gallery.js?v=22";
 
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
+const returnLink = document.querySelector(".back-experiment");
+const askIntro = document.querySelector(".ask-intro");
+const askTopic = askIntro.querySelector("h1 span");
+const defaultTopic = askTopic.textContent;
+const projectSuggestion = document.querySelector("#project-suggestion");
+let questionLink;
+let suggestedDraft = "";
 const send = document.querySelector("#send");
 const messages = document.querySelector(".messages");
 const transcript = document.querySelector("#messages");
@@ -34,11 +38,16 @@ const viewMode = document.querySelector("#view-mode");
 viewMode.textContent = readingMode ? "Room view" : "Reading view";
 
 const roomCanvas = document.querySelector("#room-canvas");
-function loadRoom() {
-  if (readingMode || roomStarted) return;
-  roomStarted = true;
+const smallScreen = matchMedia("(max-width: 39.99rem)");
+function showRoomArt() {
   const fallback = document.querySelector(".room-art");
   fallback.src = fallback.dataset.src;
+  roomCanvas.parentElement.classList.add("room-fallback");
+}
+roomCanvas.addEventListener("webglcontextlost", showRoomArt);
+function loadRoom() {
+  if (readingMode || roomStarted || (smallScreen.matches && document.body.dataset.focus !== "room")) return;
+  roomStarted = true;
   const framePhotos = readGallery("data/exchange.json").then(manifest => {
     const photos = manifest.groups.flatMap(group => group.photos);
     const portraits = photos.filter(photo => photo.h > photo.w);
@@ -53,12 +62,12 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=34").then(({ mountRoom }) => {
+  import("./room.js?v=36").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
-    if (!mountRoom(roomCanvas, framePhotos)) roomCanvas.parentElement.classList.add("room-fallback");
-  }).catch(() => roomCanvas.parentElement.classList.add("room-fallback"));
+    if (!mountRoom(roomCanvas, framePhotos)) showRoomArt();
+  }).catch(showRoomArt);
 }
-loadRoom();
+smallScreen.addEventListener("change", loadRoom);
 viewMode.addEventListener("click", event => {
   if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -68,7 +77,6 @@ viewMode.addEventListener("click", event => {
   document.querySelector(".reading-introduction").hidden = !readingMode;
   scrollPositions.clear();
   previousRoute = null;
-  loadRoom();
   route();
 });
 window.history.scrollRestoration = "manual";
@@ -87,11 +95,6 @@ function route() {
     document.querySelector(".reading-introduction").hidden = !readingMode;
     scrollPositions.clear();
     previousRoute = null;
-    loadRoom();
-  }
-  if (location.hash === "#main") {
-    document.querySelector("#main").focus();
-    return;
   }
   const panel = document.querySelector(".focus-panel");
   if (previousRoute && previousRoute !== location.hash) scrollPositions.set(previousRoute, [panel.scrollTop, window.scrollY]);
@@ -108,6 +111,7 @@ function route() {
   else modeAddress.searchParams.set("view", "reading");
   viewMode.href = `${modeAddress.search || "?"}${location.hash || "#/room"}`;
   document.body.dataset.focus = active;
+  loadRoom();
   if (active !== "projects") {
     document.querySelector(".back-projects").hidden = true;
     document.querySelector("#project-overview").hidden = false;
@@ -117,6 +121,8 @@ function route() {
   panel.scrollTop = 0;
   document.querySelector(".room-scene").inert = active !== "room";
   for (const view of document.querySelectorAll("[data-view]")) view.hidden = view.dataset.view !== active;
+  const returning = active === "projects" && !returnLink.hidden && returnLink.hash === location.hash;
+  returnLink.hidden = active !== "ask" || !questionLink;
   if (active === "ask") updateInput();
   for (const link of document.querySelectorAll("[data-route]")) {
     if (link.dataset.route === active) link.setAttribute("aria-current", "page");
@@ -125,13 +131,15 @@ function route() {
   const heading = document.querySelector(`[data-view="${active}"] h1`);
   const title = { room: "The room", ask: "Ask", projects: "Projects", exchange: heading.textContent, built: "How it was built" }[active];
   document.title = [site.name, title].filter(Boolean).join(" | ") || "Ask";
-  if (active === "room" && lastObject && !readingMode) lastObject.focus({ preventScroll: true });
+  if (location.hash === "#main") document.querySelector("#main").focus({ preventScroll: true });
+  else if (active === "room" && lastObject && !readingMode) lastObject.focus({ preventScroll: true });
   else if (!heading.hidden) heading.focus({ preventScroll: true });
   window.scrollTo(0, 0);
   if (active === "built") renderBuilt();
   if (active === "exchange") renderExchange();
   if (active === "projects") renderProjects();
   if (active === "projects" && projectsLoaded) showProject();
+  if (returning) questionLink.focus({ preventScroll: true });
   const saved = scrollPositions.get(location.hash);
   const destinationHash = location.hash;
   if (destinationHash === "#/built/saved-answer") requestAnimationFrame(() => {
@@ -143,6 +151,7 @@ function route() {
     if (destinationHash !== location.hash) return;
     panel.scrollTop = saved[0];
     window.scrollTo(0, saved[1]);
+    if (returning) questionLink.scrollIntoView({ block: "nearest" });
   });
 }
 
@@ -180,6 +189,7 @@ function showProject() {
 }
 
 function updateInput() {
+  projectSuggestion.disabled = sending;
   send.disabled = sending || !input.value.trim();
   send.hidden = sending;
   document.querySelector("#stop-answer").hidden = !sending;
@@ -207,6 +217,7 @@ const chatSize = new ResizeObserver(() => {
 chatSize.observe(messages);
 chatSize.observe(form);
 
+const startsInArabic = /^[^\p{L}]*\p{Script=Arabic}/u;
 function addMessage(role, text) {
   const article = document.createElement("article");
   article.className = `message message-${role}`;
@@ -215,6 +226,7 @@ function addMessage(role, text) {
   label.textContent = role === "user" ? "You" : role === "error" ? "Status" : "AI";
   const paragraph = document.createElement("p");
   paragraph.dir = "auto";
+  if (startsInArabic.test(text)) paragraph.lang = "ar";
   paragraph.textContent = text;
   article.append(label, paragraph);
   transcript.append(article);
@@ -224,10 +236,14 @@ function addMessage(role, text) {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  const suggested = event.submitter?.closest("#suggestions button");
-  const question = (suggested?.textContent || input.value).trim();
+  const suggested = event.submitter?.closest("#suggestions button, #project-suggestion");
+  const question = (suggested?.value || suggested?.textContent || input.value).trim();
   if (!question || sending) return;
-  if (!suggested) input.value = "";
+  if (!suggested) {
+    input.value = "";
+    suggestedDraft = "";
+  }
+  if (suggested === projectSuggestion || question === projectSuggestion.value) projectSuggestion.hidden = true;
   sending = true;
   following = true;
   status.textContent = "";
@@ -277,6 +293,7 @@ form.addEventListener("submit", async event => {
     reply += decoder.decode();
     if (!answer) throw new Error("No answer arrived. Please try again.");
     answer.textContent = reply;
+    if (startsInArabic.test(reply)) answer.lang = "ar";
     const encodedSources = response.headers.get("X-Retrieved-Notes");
     if (encodedSources && encodedSources.length < 16000) {
       let sources = [];
@@ -338,14 +355,32 @@ document.querySelector("#stop-answer").addEventListener("click", () => {
   input.focus({ preventScroll: true });
 });
 
-input.addEventListener("input", updateInput);
+input.addEventListener("input", () => {
+  suggestedDraft = "";
+  updateInput();
+});
 input.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
     if (!send.disabled) form.requestSubmit();
   }
 });
+document.querySelector(".skip-link").addEventListener("click", event => {
+  event.preventDefault();
+  document.querySelector("#main").focus();
+});
 window.addEventListener("hashchange", route);
+for (const link of document.querySelectorAll('a[href="#/ask"]')) link.addEventListener("click", event => {
+  if (!questionLink || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (suggestedDraft && input.value === suggestedDraft) input.value = "";
+  suggestedDraft = "";
+  questionLink = null;
+  returnLink.hidden = true;
+  projectSuggestion.hidden = true;
+  askIntro.querySelector("img")?.remove();
+  askTopic.textContent = defaultTopic;
+  updateInput();
+});
 for (const object of document.querySelectorAll(".room-object, .wall-print")) object.addEventListener("click", () => { lastObject = object; });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !document.querySelector("dialog[open]") && document.body.dataset.focus !== "room") location.hash = "/room";
@@ -440,7 +475,12 @@ async function renderProjects() {
   notice.textContent = "Loading projects...";
   retry.hidden = true;
   try {
-    const response = await fetch("data/projects.json?v=22", { signal: AbortSignal.timeout(12000) });
+    const [response, { mountSliceDemo, mountSweep }, { mountYahtzeeHand }, { mountPenguinStudy }] = await Promise.all([
+      fetch("data/projects.json?v=23", { signal: AbortSignal.timeout(12000) }),
+      import("./slice-demo.js?v=16"),
+      import("./yahtzee-demo.js?v=23"),
+      import("./penguin-study.js?v=3")
+    ]);
     if (!response.ok) throw new Error("Projects unavailable");
     const projects = await response.json();
     const list = document.createDocumentFragment();
@@ -491,10 +531,52 @@ async function renderProjects() {
       permalink.className = "project-permalink";
       permalink.href = `#/projects/${project.file}`;
       permalink.textContent = "Link to this project";
-      if (project.file === "voice-lesion-triage") detail.append(document.querySelector("#voice-study").content.cloneNode(true));
-      if (project.file === "slice-discovery") mountSliceDemo(detail);
-      if (project.file === "yahtzee") mountYahtzeeHand(detail);
-      if (project.file === "penguin-classification") mountPenguinStudy(detail);
+      const ask = document.createElement("a");
+      let question;
+      function suggest(prompt = project.question, label = book ? project.question : "Ask about this project") {
+        question = prompt || `What are the main limitations of ${project.title}?`;
+        ask.textContent = label;
+        if (book) ask.setAttribute("aria-label", "Ask about this result. " + label);
+      }
+      if (project.caseStudy?.length) {
+        ask.href = "#/ask";
+        ask.className = book ? "experiment-question" : "case-question";
+        suggest();
+        ask.addEventListener("click", event => {
+          if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+          questionLink = ask;
+          askTopic.textContent = project.title;
+          askIntro.querySelector("img")?.remove();
+          if (book) {
+            const cover = book.querySelector("img").cloneNode();
+            cover.alt = "";
+            askIntro.prepend(cover);
+          }
+          returnLink.href = permalink.hash;
+          returnLink.textContent = book ? "Back to experiment" : "Back to project";
+          returnLink.setAttribute("aria-label", "Return to " + project.title);
+          const occupied = sending || (input.value.trim() && input.value !== suggestedDraft);
+          projectSuggestion.hidden = !occupied;
+          projectSuggestion.value = question;
+          projectSuggestion.textContent = question;
+          if (!occupied) input.value = suggestedDraft = question;
+          updateInput();
+        });
+      }
+      if (project.file === "voice-lesion-triage") {
+        detail.append(document.querySelector("#voice-study").content.cloneNode(true));
+        const voice = detail.querySelector(".voice-study");
+        function suggestCutoff() {
+          if (voice.querySelector("input:checked").value === "0.5") suggest("In the voice triage study, did a score of 0.5 mean a 50% chance of a lesion? What happened when the cutoff changed?", "Did 0.5 mean a 50% chance?");
+          else suggest("In voice triage, what did we give up by lowering the cutoff to 0.0125 to flag six of seven positive sessions?", "What did we give up at 0.0125?");
+        }
+        voice.addEventListener("change", suggestCutoff);
+        suggestCutoff();
+      }
+      if (project.file === "slice-discovery") mountSweep(detail, suggest);
+      if (project.file === "yahtzee") mountYahtzeeHand(detail, suggest);
+      if (project.file === "penguin-classification") mountPenguinStudy(detail, suggest);
+      if (book) detail.append(ask);
       for (const part of project.caseStudy || []) {
         if (!part.heading || !part.text) continue;
         const section = document.createElement("section");
@@ -504,7 +586,6 @@ async function renderProjects() {
         const paragraph = document.createElement("p");
         paragraph.textContent = part.text;
         section.append(title, paragraph);
-        if (part.sweep) section.append(document.querySelector("#slice-sweep").content.cloneNode(true));
         detail.append(section);
       }
       if (book) {
@@ -516,17 +597,17 @@ async function renderProjects() {
           detail.append(note);
         }
       }
-      if (project.caseStudy?.length) {
-        const ask = document.createElement("a");
-        ask.href = "#/ask";
-        ask.className = "case-question";
-        ask.textContent = "Ask about this project";
-        ask.addEventListener("click", () => {
-          if (!input.value.trim() && !sending) input.value = project.question || `What are the main limitations of ${project.title}?`;
-          updateInput();
+      if (project.file === "slice-discovery") {
+        const example = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Try a fictional example with 1,000 predictions";
+        example.append(summary);
+        example.addEventListener("toggle", () => {
+          if (example.open && !example.querySelector(".slice-demo")) mountSliceDemo(example);
         });
-        detail.append(ask);
+        detail.append(example);
       }
+      if (!book && project.caseStudy?.length) detail.append(ask);
       detail.append(permalink);
       article.append(detail);
     }

@@ -50,8 +50,7 @@
       },
       {
         "heading": "What changed when I repeated it",
-        "text": "I ran five random seeds at each of five agreement gaps. As the gap widened from 0.4 to 0.8, the group's average error rose from 16.6% to 34.3%. Overall error fell from 15.7% to 8.0%. At a gap of 0.7, exhaustive search ranked the group first every time. SliceLine missed it in all five runs until I changed alpha from 0.99 to 0.999.",
-        "sweep": true
+        "text": "I ran five random seeds at each of five agreement gaps. As the gap widened from 0.4 to 0.8, the group's average error rose from 16.6% to 34.3%. Overall error fell from 15.7% to 8.0%. At a gap of 0.7, exhaustive search ranked the group first every time. SliceLine missed it in all five runs until I changed alpha from 0.99 to 0.999."
       },
       {
         "heading": "Why a small group could disappear",
@@ -62,7 +61,7 @@
         "text": "I also checked a tabular version of BGGN. It ranked the target first when trained and scored on the same 55 groups. Training on the other 54 put the target 22nd in the original strong run and ninth at a weaker gap of 0.6. Across five seeds the median ranks were 23 and 24. The apparent improvement depended on the random seed."
       }
     ],
-    "source": "Original benchmark and November 30, 2026 follow-up. The table uses saved results from the bias strength sweep."
+    "source": "Original benchmark and November 30, 2026 follow-up. The chart uses saved results from the bias strength sweep."
   },
   {
     "file": "tuned-in",

@@ -41,7 +41,7 @@ export function needsContext(message) {
   const words = [...terms(message)];
   if (words.some(word => subjects.has(word)) || /\bwhat (?:time|day|date) is it\b/i.test(message)) return false;
   return !words.length || /\b(?:it|its|they|them|their|this|that|these|those|both|same|other|former|latter|earlier|above|there)\b/i.test(message)
-    || /^(?:and|but|so|then|what about|how about|tell me more|go deeper|why|which one)\b/i.test(message.trim())
+    || /^(?:and|but|so|then|what about|how about|tell me more|go deeper|why|which one|any)\b/i.test(message.trim())
     || (words.length <= 5 && words.some(word => /^\d/.test(word) || followUpTerms.has(word)));
 }
 

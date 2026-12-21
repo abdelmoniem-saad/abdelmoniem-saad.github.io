@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=31";
+import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=33";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -32,6 +32,9 @@ export function mountRoom(canvas, framePhotos) {
     uniform mat4 uCamera;
     uniform mat4 uLight;
     uniform float uSwing;
+    uniform float uCurtain;
+    uniform vec4 uBooks;
+    uniform highp int uMode;
     out vec3 vPosition;
     out vec3 vNormal;
     out vec3 vColor;
@@ -47,11 +50,30 @@ export function mountRoom(canvas, framePhotos) {
         vPosition.xy = hook + turn * (aPosition.xy - hook);
         vNormal.xy = turn * aNormal.xy;
       }
+      if (aMaterial == 19.0) {
+        float side = sign(aPosition.z - 0.06);
+        float t = (1.41 - abs(aPosition.z - 0.06)) / 1.406;
+        float height = (aPosition.y - 1.06) / 2.04;
+        float gather = smoothstep(0.0, 0.58, abs(height - 0.35));
+        float width = mix(0.30 + 0.18 * gather, 1.406, uCurtain);
+        float wave = t * 25.1327 + 0.32 * sin(4.0 * height + t * 5.0);
+        float depth = mix(0.049, 0.034, uCurtain);
+        vPosition.z = 0.06 + side * (1.41 - width * t);
+        vPosition.x += depth * cos(wave);
+        vPosition.y += 0.014 * sin(wave) * (1.0 - height);
+        vNormal = normalize(vec3(1.0, 0.0, -side * sin(wave) * 25.1327 * depth / width));
+      }
       vColor = aColor;
       vMaterial = aMaterial;
       vDestination = aDestination;
       vShadow = uLight * vec4(aPosition, 1.0);
-      gl_Position = uCamera * vec4(vPosition, 1.0);
+      vec3 placed = vPosition;
+      bool onTopShelf = aPosition.y > 2.5 && aPosition.z < -1.8;
+      if (uMode == 0 && onTopShelf) {
+        float lift = aDestination == 14.0 ? uBooks.x : aDestination == 5.0 ? uBooks.y : aDestination == 9.0 ? uBooks.z : aDestination == 10.0 ? uBooks.w : 0.0;
+        placed.yz += lift * vec2(0.068, 0.115);
+      }
+      gl_Position = uCamera * vec4(placed, 1.0);
     }`], [gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float;
     in vec3 vPosition;
@@ -67,12 +89,14 @@ export function mountRoom(canvas, framePhotos) {
     uniform sampler2D uPhotos[3];
     uniform vec4 uFrames[3];
     uniform vec3 uPhotoRatios;
-    uniform int uMode;
+    uniform highp int uMode;
     uniform float uHover;
     uniform vec4 uHands;
     uniform vec2 uSun;
     uniform vec2 uLamps;
     uniform float uSwing;
+    uniform float uCurtain;
+    uniform float uFlight;
     float noise(vec2 point) {
       vec3 p = fract(point.xyx * 0.1031);
       p += dot(p, p.yzx + 33.33);
@@ -117,6 +141,21 @@ export function mountRoom(canvas, framePhotos) {
         sky = mix(sky, dusk, twilight * 0.90);
         sky += vec3(0.46, 0.34, 0.16) * exp(-sun * 2.4) * day;
         sky = mix(sky, vec3(1.0, 0.99, 0.8), day * (1.0 - smoothstep(0.143, 0.16, sun)));
+        if (uFlight > 0.0 && uFlight < 1.0) {
+          if (day > 0.4) {
+            for (int i = 0; i < 3; i++) {
+              float n = float(i);
+              vec2 bird = pane - vec2(3.0 * uFlight - 1.36 - n * 0.16, 1.34 + sin(uFlight * 4.0 + n) * 0.09 + n * 0.075);
+              float wing = abs(bird.x);
+              float rise = wing * (0.4 + 0.64 * sin(44.0 * uFlight + n * 1.7)) - wing * wing * 5.0;
+              sky = mix(sky, vec3(0.12, 0.17, 0.16), (1.0 - smoothstep(0.004, 0.017, abs(bird.y - rise))) * (1.0 - smoothstep(0.044, 0.066, wing)));
+            }
+          } else {
+            vec2 starPath = pane - vec2(3.5 * uFlight - 1.45, 1.96 - 1.14 * uFlight);
+            float streak = exp(-abs(starPath.y + 0.326 * starPath.x) * 120.0);
+            sky += vec3(0.86, 0.83, 0.66) * streak * smoothstep(-0.44, 0.0, starPath.x) * (1.0 - smoothstep(0.0, 0.019, starPath.x));
+          }
+        }
         for (int i = 0; i < 3; i++) {
           float layer = float(i);
           float column = floor((pane.x - layer) * (9.5 - 2.8 * layer));
@@ -146,6 +185,16 @@ export function mountRoom(canvas, framePhotos) {
         vec3 paper = mix(vec3(0.31, 0.36, 0.41), vec3(0.82, 0.77, 0.65), day) * (0.94 + normal.y * 0.15 - normal.x * 0.08);
         vec3 bulb = vColor * (0.88 + normal.x * 0.06) + vec3(0.37, 0.19, 0.09) * glow;
         color = vec4(mix(paper, bulb, uLamps.y) + grain * 0.047 + (uHover == 13.0 ? 0.096 : 0.0), 1.0);
+        return;
+      }
+      if (vMaterial == 19.0) {
+        float border = abs(p.y - 1.209);
+        float pleat = 0.84 + normal.z * 0.14 + normal.x * 0.13;
+        float weave = grain * 0.066 + sin(p.y * 300.0) * 0.012;
+        vec3 cloth = mix(vec3(0.41, 0.40, 0.37), vec3(0.94, 0.82, 0.64), day);
+        cloth += (uLamps.x + uLamps.y) * vec3(0.1, 0.066, 0.03) * (1.0 - day);
+        if (border < 0.027 || abs(border - 0.061) < 0.009 || p.y > 3.045) cloth *= vec3(0.37, 0.54, 0.49);
+        color = vec4(cloth * pleat + weave + (uHover == 15.0 ? 0.055 : 0.0), 1.0);
         return;
       }
       vec3 light = normalize(vec3(-4.0, 8.0, 5.0));
@@ -253,12 +302,14 @@ export function mountRoom(canvas, framePhotos) {
       vec3 nightFill = vec3(0.26, 0.35, 0.45) + 0.055 * normal.y;
       vec3 key = mix(vec3(0.16, 0.23, 0.32), vec3(0.48, 0.42, 0.35), day);
       vec3 lit = pigment * (mix(nightFill, ambient, day) + key * diffuse * (1.0 - shade * 0.84));
+      lit *= 1.0 - uCurtain * (0.12 + 0.22 * day);
       float distanceToWindow = max(0.0, p.x + 3.5);
       float elevation = 0.33 + 0.39 * abs(uSun.y);
       float azimuth = 0.19 + 0.42 * uSun.x * (day * 2.0 - 1.0);
       vec2 projection = vec2(p.z - 0.06 - azimuth * distanceToWindow, p.y + elevation * distanceToWindow);
       float softness = 0.018 + distanceToWindow * 0.014;
-      float ray = 1.0 - smoothstep(1.18 - softness, 1.18 + softness, abs(projection.x));
+      float opening = 1.08 * (1.0 - uCurtain);
+      float ray = (1.0 - smoothstep(opening - softness, opening + softness, abs(projection.x))) * (1.0 - uCurtain * uCurtain);
       ray *= 1.0 - smoothstep(0.826 - softness, 0.826 + softness, abs(projection.y - 1.867));
       ray *= smoothstep(0.006, 0.041 + softness, abs(abs(projection.x) - 0.4));
       ray *= smoothstep(0.005, 0.04 + softness, abs(projection.y - 2.37));
@@ -266,7 +317,7 @@ export function mountRoom(canvas, framePhotos) {
       float spill = pool(vec2(distanceToWindow * 0.66, (p.z - 0.06) * 0.68)) * exp(-abs(p.y - 2.0) * 0.8);
       vec3 sunlight = mix(vec3(1.0, 0.58, 0.27), vec3(1.0, 0.89, 0.68), highSun);
       vec3 windowLight = mix(vec3(0.14, 0.32, 0.51), sunlight, day);
-      lit += (pigment + 0.19) * windowLight * (ray * (0.46 + 0.52 * day - twilight * 0.34) + 0.61 * spill);
+      lit += (pigment + 0.19) * windowLight * (ray * (0.46 + 0.52 * day - twilight * 0.34) + 0.61 * spill * (1.0 - 0.84 * uCurtain));
       vec3 pendantDelta = p - vec3(-0.4 + 0.67 * sin(uSwing), 2.45, -2.105);
       float pendant = uLamps.y / (1.0 + dot(pendantDelta, pendantDelta) * 1.8);
       vec3 lampDelta = p - vec3(-2.65, 1.91, -0.28);
@@ -306,7 +357,7 @@ export function mountRoom(canvas, framePhotos) {
     gl.enableVertexAttribArray(attribute);
     gl.vertexAttribPointer(attribute, size, gl.FLOAT, false, 44, offset * 4);
   }
-  const uniforms = Object.fromEntries(["uCamera", "uLight", "uMode", "uDepth", "uHover", "uHands", "uSun", "uLamps", "uSwing", "uPhotos[0]", "uFrames[0]", "uPhotoRatios"].map(name => [name, gl.getUniformLocation(program, name)]));
+  const uniforms = Object.fromEntries(["uCamera", "uLight", "uMode", "uDepth", "uHover", "uHands", "uSun", "uLamps", "uSwing", "uCurtain", "uFlight", "uBooks", "uPhotos[0]", "uFrames[0]", "uPhotoRatios"].map(name => [name, gl.getUniformLocation(program, name)]));
   const photoTextures = roomFrames.map((frame, index) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE1 + index);
@@ -385,6 +436,26 @@ export function mountRoom(canvas, framePhotos) {
   const lights = [".desk-light", ".pendant-light"].map(selector => ({
     button: document.querySelector(selector), level: 1, from: 1, to: 1, started: -2000
   }));
+  const curtains = document.querySelector(".curtains");
+  const lifts = new Float32Array(4);
+  let bookChanged = -300;
+  let previousLifts = lifts.slice();
+  let curtain = 0;
+  let previousCurtain = 0;
+  let closing = false;
+  let pulled = -1000;
+  let flightStarted = -5000;
+  links[15] = curtains;
+  curtains.addEventListener("click", () => {
+    previousCurtain = curtain;
+    closing = !closing;
+    pulled = performance.now();
+    flightStarted = closing || motion.matches ? -5000 : pulled + 570;
+    const action = closing ? "Open curtains" : "Close curtains";
+    curtains.setAttribute("aria-label", action);
+    curtains.querySelector("span").textContent = action;
+    if (!frame) frame = requestAnimationFrame(draw);
+  });
   links[11] = clock;
   for (const [index, light] of lights.entries()) {
     links[12 + index] = light.button;
@@ -420,6 +491,7 @@ export function mountRoom(canvas, framePhotos) {
   }
 
   clock.addEventListener("click", () => {
+    if (!closing && !motion.matches) flightStarted = performance.now() + 850;
     if (previews === scenes.length) return syncClock(true);
     previews++;
     setTime(nextScene[0], true);
@@ -452,6 +524,18 @@ export function mountRoom(canvas, framePhotos) {
     gl.uniform4f(uniforms.uHands, Math.sin(hour), Math.cos(hour), Math.sin(minute), Math.cos(minute));
     gl.uniform2f(uniforms.uSun, Math.cos(sun), Math.sin(sun));
     let moving = progress < 1 || daylight < 1;
+    const slide = motion.matches ? 1 : Math.min(1, Math.max(0, time - pulled) / 780);
+    curtain = previousCurtain + (Number(closing) - previousCurtain) * slide * slide * (3 - 2 * slide);
+    gl.uniform1f(uniforms.uCurtain, curtain);
+    const flight = motion.matches || target !== positions.room ? 1 : Math.min(1, Math.max(0, time - flightStarted) / 2450);
+    gl.uniform1f(uniforms.uFlight, flight);
+    const lift = motion.matches ? 1 : Math.min(1, Math.max(0, time - bookChanged) / 210);
+    for (let i = 0; i < lifts.length; i++) {
+      const raised = !motion.matches && hover === featuredBooks[i].destination ? 1 : 0;
+      lifts[i] = previousLifts[i] + (raised - previousLifts[i]) * lift * (2 - lift);
+    }
+    gl.uniform4fv(uniforms.uBooks, lifts);
+    moving ||= lift < 1 || slide < 1 || flight < 1;
     for (const light of lights) {
       const fade = motion.matches ? 1 : Math.min(1, Math.max(0, time - light.started) / 240);
       light.level = light.from + (light.to - light.from) * fade * (2 - fade);
@@ -483,6 +567,10 @@ export function mountRoom(canvas, framePhotos) {
 
   function highlight(id) {
     if (hover === id) return;
+    if (featuredBooks.some(book => book.destination === id || book.destination === hover)) {
+      previousLifts = lifts.slice();
+      bookChanged = performance.now();
+    }
     links[hover]?.classList.remove("pointed");
     hover = id;
     links[hover]?.classList.add("pointed");
@@ -519,6 +607,7 @@ export function mountRoom(canvas, framePhotos) {
       gl.viewport(0, 0, mapWidth, mapHeight);
       gl.uniform1i(uniforms.uMode, 2);
       gl.uniform1f(uniforms.uSwing, 0);
+      gl.uniform1f(uniforms.uCurtain, 0);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, roomVertices.length / 11);

@@ -13,7 +13,7 @@ export async function renderBuilt() {
   let evaluation;
   try {
     [built, evaluation] = await Promise.all(["data/built.json", "data/eval-results.json"].map(async path => {
-      const response = await fetch(path, { signal: AbortSignal.timeout(12000) });
+      const response = await fetch(path, { signal: AbortSignal.timeout(12000), cache: "no-cache" });
       if (path.endsWith("eval-results.json") && response.status === 404) return {};
       if (!response.ok) throw new Error("Build notes unavailable");
       return response.json();
@@ -70,6 +70,34 @@ export async function renderBuilt() {
       note.textContent = built.evalNote;
       container.append(note);
     }
+  }
+  const review = built.answerReview;
+  if (review?.turns?.length) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = review.title;
+    section.append(heading);
+    for (const text of [review.method, review.results, review.lesson]) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      section.append(paragraph);
+    }
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Read the ten questions and review notes";
+    const list = document.createElement("dl");
+    for (const [question, finding] of review.turns) {
+      const term = document.createElement("dt");
+      term.dir = "auto";
+      if (/\p{Script=Arabic}/u.test(question)) term.lang = "ar";
+      term.textContent = question;
+      const answer = document.createElement("dd");
+      answer.textContent = finding;
+      list.append(term, answer);
+    }
+    details.append(summary, list);
+    section.append(details);
+    container.append(section);
   }
   if (built.visitorCheck?.findings?.length) {
     const section = document.createElement("section");

@@ -97,15 +97,24 @@ for (let i = 0; i < 64; i++) {
 }
 
 box([-3.64, 2.02, 0.06], [0.09, 2.14, 2.56], walnut, 1);
-box([-3.57, 2.02, 0.06], [0.08, 1.98, 2.4], porcelain, 11);
-for (const z of [-1.15, -0.34, 0.46, 1.27]) box([-3.50, 2.02, z], [0.13, 2.05, 0.048], ivory);
-for (const y of [1.04, 2.37, 3.0]) box([-3.5, y, 0.06], [0.13, 0.045, 2.47], ivory);
-box([-3.45, 1.0, 0.06], [0.44, 0.09, 2.74], timber, 1);
-for (let i = 0; i < 4; i++) box([-3.41, 3.04 - i * 0.084, 0.06], [0.12, 0.074, 2.64], [0.85, 0.72, 0.53], 2);
-for (const z of [1.19, -1.07]) box([-3.34, 2.92, z], [0.018, 0.342, 0.035], brass);
-box([-3.36, 2.47, 1.29], [0.012, 0.71, 0.012], ivory);
-cylinder([-3.36, 2.1, 1.29], 0.032, 0.092, brass, 0, 0, 0.016);
-
+box([-3.57, 2.02, 0.06], [0.08, 1.98, 2.4], porcelain, 11, 15);
+for (const z of [-1.15, -0.34, 0.46, 1.27]) box([-3.50, 2.02, z], [0.13, 2.05, 0.048], ivory, 0, 15);
+for (const y of [1.04, 2.37, 3.0]) box([-3.5, y, 0.06], [0.13, 0.045, 2.47], ivory, 0, 15);
+box([-3.40, 1.0, 0.62], [0.52, 0.09, 3.86], timber, 1);
+box([-3.34, 3.1, 0.06], [0.045, 0.045, 2.95], brass, 0, 15);
+for (const side of [-1, 1]) {
+  ellipsoid([-3.34, 3.1, 0.06 + side * 1.49], [0.062, 0.062, 0.062], honey, 15);
+  for (let row = 0; row < 16; row++) for (let column = 0; column < 64; column++) {
+    const fabric = [];
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+      const t = (column + u) / 64;
+      const y = (row + v) / 16;
+      fabric.push([-3.34, 1.06 + 2.04 * y, 0.06 + side * (1.41 - 1.406 * t)]);
+    }
+    triangle([fabric[0], fabric[1], fabric[2]], [1, 0, 0], ivory, 19, 15);
+    triangle([fabric[0], fabric[2], fabric[3]], [1, 0, 0], ivory, 19, 15);
+  }
+}
 
 box([-2.25, 1.33, -2.32], [2.34, 2.66, 0.09], walnut, 1, 2);
 for (const x of [-3.42, -1.08]) box([x, 1.38, -2.14], [0.09, 2.76, 0.55], timber, 1, 2);
@@ -224,9 +233,10 @@ box([0.69, 0.747, -2.23], [0.25, 0.012, 0.34], ivory, 8, 4);
 box([1.21, 0.747, -2.23], [0.34, 0.012, 0.25], ivory, 9, 4);
 cylinder([2.68, 0.83, -2.21], 0.14, 0.4, ivory, 0, 3, 0.09);
 
-for (const [cx, cy, cz, scale] of [[3.88, -0.027, -0.59, 0.93], [-3.4, 1.05, 0.975, 0.35]]) {
-  cylinder([cx, cy + 0.33 * scale, cz], 0.276 * scale, 0.65 * scale, [0.77, 0.39, 0.245], 0, 0, 0.384 * scale);
-  cylinder([cx, cy + 0.625 * scale, cz], 0.40 * scale, 0.103 * scale, [0.85, 0.49, 0.32]);
+for (const [cx, cy, cz, scale] of [[3.88, -0.027, -0.59, 0.93], [-3.36, 1.044, 2.08, 0.35]]) {
+  const onSill = cy > 0;
+  cylinder([cx, cy + 0.33 * scale, cz], 0.276 * scale, 0.65 * scale, onSill ? porcelain : [0.77, 0.39, 0.245], 0, 0, 0.384 * scale);
+  cylinder([cx, cy + 0.625 * scale, cz], 0.40 * scale, 0.103 * scale, onSill ? honey : [0.85, 0.49, 0.32]);
   cylinder([cx, cy + 0.68 * scale, cz], 0.35 * scale, 0.012 * scale, [0.19, 0.11, 0.07]);
   for (let i = 0; i < 19; i++) {
     const angle = i * 2.4;
@@ -234,7 +244,9 @@ for (const [cx, cy, cz, scale] of [[3.88, -0.027, -0.59, 0.93], [-3.4, 1.05, 0.9
     const dz = Math.sin(angle);
     const height = 0.66 + i * 0.062;
     const spread = 0.8 - i * 0.029;
-    const green = [0.14 + (i % 6) * 0.037, 0.33 + (i % 7) * 0.032, 0.23 + (i % 5) * 0.02];
+    const green = onSill
+      ? [0.46 + (i % 6) * 0.054, 0.68 + (i % 7) * 0.034, 0.36 + (i % 5) * 0.035]
+      : [0.14 + (i % 6) * 0.037, 0.33 + (i % 7) * 0.032, 0.23 + (i % 5) * 0.02];
     let previous;
     for (let j = 0; j <= 12; j++) {
       const t = j / 12;
