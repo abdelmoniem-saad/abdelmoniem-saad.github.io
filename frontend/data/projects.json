@@ -1,5 +1,29 @@
 [
   {
+    "file": "fairness-in-federated-rag",
+    "title": "Fairness in federated RAG",
+    "category": "Senior thesis I",
+    "dates": "AUC, DSCI 4416, Fall 2026",
+    "summary": "If a chatbot always searches the top four collections, what happens to the one that keeps coming fifth? It never gets searched. Basmala K. Abdelmagid, Mariam Aref and I asked whether we could change that with the same four searches.",
+    "question": "Did fairer routing in the federated RAG thesis lead to better-supported answers?",
+    "caseStudy": [
+      {
+        "heading": "How we chose four of sixteen",
+        "text": "In federated retrieval-augmented generation (RAG), a router picks which collections to search before a model writes an answer. We used FeB4RAG's 790 questions to train, tune and test our router. We wanted each collection's share of searches to match its share of useful evidence. When a collection got fewer searches than its scores suggested, the router remembered the shortfall. That exposure deficit could tip a close call on the next question.",
+        "contacts": true
+      },
+      {
+        "heading": "What changed on 237 unseen questions",
+        "text": "The gap between search shares and evidence shares fell by 79%. The lowest recall across the 16 collections rose from 8.4% to 24.9%. Overall evidence coverage slipped from 49.2% to 48.5%."
+      },
+      {
+        "heading": "Did the citations get stronger?",
+        "text": "We gave the same model 90 questions twice, changing which collections it could see. Two checkers reviewed 300 cited sentences. MiniCheck estimated a 2.1 percentage point drop in citation support. GPT-OSS estimated a 0.8 point gain. Both 95% intervals included zero, so we couldn't tell whether fairer routing led to better-supported answers."
+      }
+    ],
+    "source": "Data Science Senior Project I, supervised by Dr. Noha Youssef and the Central Bank of Egypt."
+  },
+  {
     "file": "voice-lesion-triage",
     "title": "Voice-based lesion triage",
     "category": "Advanced machine learning",

@@ -1,4 +1,4 @@
-import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=33";
+import { roomVertices, roomFrames, featuredBooks, coverBounds } from "./room-geometry.js?v=34";
 
 function multiply(left, right) {
   const result = new Float32Array(16);
@@ -33,7 +33,7 @@ export function mountRoom(canvas, framePhotos) {
     uniform mat4 uLight;
     uniform float uSwing;
     uniform float uCurtain;
-    uniform vec4 uBooks;
+    uniform float uBooks[5];
     uniform highp int uMode;
     out vec3 vPosition;
     out vec3 vNormal;
@@ -50,7 +50,7 @@ export function mountRoom(canvas, framePhotos) {
         vPosition.xy = hook + turn * (aPosition.xy - hook);
         vNormal.xy = turn * aNormal.xy;
       }
-      if (aMaterial == 19.0) {
+      if (aMaterial == 20.0) {
         float side = sign(aPosition.z - 0.06);
         float t = (1.41 - abs(aPosition.z - 0.06)) / 1.406;
         float height = (aPosition.y - 1.06) / 2.04;
@@ -70,7 +70,7 @@ export function mountRoom(canvas, framePhotos) {
       vec3 placed = vPosition;
       bool onTopShelf = aPosition.y > 2.5 && aPosition.z < -1.8;
       if (uMode == 0 && onTopShelf) {
-        float lift = aDestination == 14.0 ? uBooks.x : aDestination == 5.0 ? uBooks.y : aDestination == 9.0 ? uBooks.z : aDestination == 10.0 ? uBooks.w : 0.0;
+        float lift = aDestination == 14.0 ? uBooks[0] : aDestination == 5.0 ? uBooks[1] : aDestination == 9.0 ? uBooks[2] : aDestination == 10.0 ? uBooks[3] : aDestination == 16.0 ? uBooks[4] : 0.0;
         placed.yz += lift * vec2(0.068, 0.115);
       }
       gl_Position = uCamera * vec4(placed, 1.0);
@@ -84,8 +84,8 @@ export function mountRoom(canvas, framePhotos) {
     flat in float vDestination;
     uniform sampler2D uDepth;
     uniform sampler2D uLaptop;
-    uniform sampler2D uBookCovers[4];
-    uniform vec4 uBookBounds[4];
+    uniform sampler2D uBookCovers[5];
+    uniform vec4 uBookBounds[5];
     uniform sampler2D uPhotos[3];
     uniform vec4 uFrames[3];
     uniform vec3 uPhotoRatios;
@@ -187,7 +187,7 @@ export function mountRoom(canvas, framePhotos) {
         color = vec4(mix(paper, bulb, uLamps.y) + grain * 0.047 + (uHover == 13.0 ? 0.096 : 0.0), 1.0);
         return;
       }
-      if (vMaterial == 19.0) {
+      if (vMaterial == 20.0) {
         float border = abs(p.y - 1.209);
         float pleat = 0.84 + normal.z * 0.14 + normal.x * 0.13;
         float weave = grain * 0.066 + sin(p.y * 300.0) * 0.012;
@@ -213,7 +213,7 @@ export function mountRoom(canvas, framePhotos) {
         pigment = texture(uLaptop, uv).rgb + grain * 0.016;
       }
       bool albumPrint = vMaterial > 7.5;
-      bool cover = vMaterial >= 15.0 && vMaterial <= 18.0 && normal.z > 0.5;
+      bool cover = vMaterial >= 15.0 && vMaterial <= 19.0 && normal.z > 0.5;
       if (cover) {
         int book = int(vMaterial) - 15;
         vec4 bounds = uBookBounds[book];
@@ -221,7 +221,8 @@ export function mountRoom(canvas, framePhotos) {
         if (book == 0) pigment = texture(uBookCovers[0], uv).rgb;
         else if (book == 1) pigment = texture(uBookCovers[1], uv).rgb;
         else if (book == 2) pigment = texture(uBookCovers[2], uv).rgb;
-        else pigment = texture(uBookCovers[3], uv).rgb;
+        else if (book == 3) pigment = texture(uBookCovers[3], uv).rgb;
+        else pigment = texture(uBookCovers[4], uv).rgb;
       } else if (vMaterial > 4.5 && vMaterial < 9.5 && (albumPrint ? normal.y : normal.z) > 0.5) {
         int index = int(vMaterial) - (albumPrint ? 8 : 5);
         vec4 frame = uFrames[index];
@@ -292,7 +293,7 @@ export function mountRoom(canvas, framePhotos) {
         occlusion *= 1.0 - 0.47 * pool((p.xz - vec2(-1.56, 1.44)) / 0.53);
         occlusion *= 1.0 - 0.5 * pool((p.xz - vec2(1.35, 1.03)) / 0.54);
         occlusion *= 1.0 - 0.65 * pool((p.xz - vec2(3.88, -0.59)) / 0.38);
-        occlusion *= 1.0 - 0.61 * pool((p.xz - vec2(-2.25, -2.14)) / vec2(1.32, 0.55));
+        occlusion *= 1.0 - 0.61 * pool((p.xz - vec2(-2.15, -2.14)) / vec2(1.42, 0.55));
         occlusion *= 1.0 - 0.43 * pool((p.xz - vec2(1.62, -2.25)) / vec2(1.79, 0.52));
       } else if (normal.y < 0.8) {
         occlusion *= 0.77 + 0.23 * smoothstep(0.0, 0.68, abs(p.y));
@@ -372,7 +373,7 @@ export function mountRoom(canvas, framePhotos) {
   gl.uniform1iv(uniforms["uPhotos[0]"], [1, 2, 3]);
   gl.uniform4fv(uniforms["uFrames[0]"], roomFrames.flatMap(([x, y, width, height]) => [x, y, width - 0.27, height - 0.28]));
   gl.uniform3fv(uniforms.uPhotoRatios, [1, 1, 1]);
-  gl.uniform1iv(gl.getUniformLocation(program, "uBookCovers[0]"), [4, 5, 6, 7]);
+  gl.uniform1iv(gl.getUniformLocation(program, "uBookCovers[0]"), [4, 5, 6, 7, 8]);
   gl.uniform4fv(gl.getUniformLocation(program, "uBookBounds[0]"), coverBounds.flat());
   gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.DEPTH_TEST);
@@ -407,7 +408,7 @@ export function mountRoom(canvas, framePhotos) {
   const positions = {
     room: [0, 1.433, 0, 10.46, Math.atan2(9, 11), 5 / Math.hypot(9, 11), 0, 0],
     ask: [-1.75, 1.48, -0.04, 2.53, 0.35, 0.39, 1, 1.95],
-    projects: [-2.18, 1.97, -2.06, 3.38, 0.38, 0.21, 1, 3.38],
+    projects: [-2.08, 1.97, -2.06, 3.48, 0.38, 0.21, 1, 3.38],
     exchange: [1.55, 1.66, -2.39, 4.29, 0.085, 0.32, 1, 2.76],
     "#/exchange/album": [0.95, 0.73, -2.22, 2.07, 0.26, 1.12, 1, 1.3],
     built: [-1.65, 1.32, 0.15, 4.55, 0.64, 0.55, 1, 2.76]
@@ -437,7 +438,7 @@ export function mountRoom(canvas, framePhotos) {
     button: document.querySelector(selector), level: 1, from: 1, to: 1, started: -2000
   }));
   const curtains = document.querySelector(".curtains");
-  const lifts = new Float32Array(4);
+  const lifts = new Float32Array(featuredBooks.length);
   let bookChanged = -300;
   let previousLifts = lifts.slice();
   let curtain = 0;
@@ -534,7 +535,7 @@ export function mountRoom(canvas, framePhotos) {
       const raised = !motion.matches && hover === featuredBooks[i].destination ? 1 : 0;
       lifts[i] = previousLifts[i] + (raised - previousLifts[i]) * lift * (2 - lift);
     }
-    gl.uniform4fv(uniforms.uBooks, lifts);
+    gl.uniform1fv(uniforms.uBooks, lifts);
     moving ||= lift < 1 || slide < 1 || flight < 1;
     for (const light of lights) {
       const fade = motion.matches ? 1 : Math.min(1, Math.max(0, time - light.started) / 240);
@@ -634,8 +635,8 @@ export function mountRoom(canvas, framePhotos) {
   display.height = 320;
   const ink = display.getContext("2d");
   const plates = new Image();
-  gl.uniform1i(gl.getUniformLocation(program, "uLaptop"), 8);
-  gl.activeTexture(gl.TEXTURE8);
+  gl.uniform1i(gl.getUniformLocation(program, "uLaptop"), 9);
+  gl.activeTexture(gl.TEXTURE9);
   gl.bindTexture(gl.TEXTURE_2D, screenTexture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -667,7 +668,7 @@ export function mountRoom(canvas, framePhotos) {
       if (plates.naturalWidth) ink.drawImage(plates, 64 * plate, 0, 64, 64, 196, 30, 120, 120);
       ink.fillText(topic, 256, 216);
     }
-    gl.activeTexture(gl.TEXTURE8);
+    gl.activeTexture(gl.TEXTURE9);
     gl.bindTexture(gl.TEXTURE_2D, screenTexture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, display);

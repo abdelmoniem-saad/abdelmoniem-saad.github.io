@@ -62,7 +62,7 @@ function loadRoom() {
     }
     return selected;
   }).catch(() => []);
-  import("./room.js?v=36").then(({ mountRoom }) => {
+  import("./room.js?v=37").then(({ mountRoom }) => {
     if (readingMode) { roomStarted = false; return; }
     if (!mountRoom(roomCanvas, framePhotos)) showRoomArt();
   }).catch(showRoomArt);
@@ -476,7 +476,7 @@ async function renderProjects() {
   retry.hidden = true;
   try {
     const [response, { mountSliceDemo, mountSweep }, { mountYahtzeeHand }, { mountPenguinStudy }] = await Promise.all([
-      fetch("data/projects.json?v=23", { signal: AbortSignal.timeout(12000) }),
+      fetch("data/projects.json?v=26", { signal: AbortSignal.timeout(12000) }),
       import("./slice-demo.js?v=16"),
       import("./yahtzee-demo.js?v=23"),
       import("./penguin-study.js?v=3")
@@ -490,6 +490,7 @@ async function renderProjects() {
       if (!project.title || !project.summary) continue;
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.file)) continue;
       const book = shelf.querySelector(`a[href="#/projects/${project.file}"]`);
+      const experiment = book && project.file !== "fairness-in-federated-rag";
       const article = document.createElement(book ? "article" : "details");
       article.className = book ? "project-story" : "project-entry";
       article.id = `project-${project.file}`;
@@ -510,10 +511,7 @@ async function renderProjects() {
         stories.append(article);
       } else {
         const summary = document.createElement("summary");
-        const number = document.createElement("span");
-        number.className = "project-number";
-        number.textContent = String(list.childElementCount + 1).padStart(2, "0");
-        summary.append(number, heading);
+        summary.append(heading);
         summary.addEventListener("click", event => {
           event.preventDefault();
           location.hash = article.open ? "/projects" : `/projects/${project.file}`;
@@ -533,14 +531,14 @@ async function renderProjects() {
       permalink.textContent = "Link to this project";
       const ask = document.createElement("a");
       let question;
-      function suggest(prompt = project.question, label = book ? project.question : "Ask about this project") {
+      function suggest(prompt = project.question, label = experiment ? project.question : "Ask about this project") {
         question = prompt || `What are the main limitations of ${project.title}?`;
         ask.textContent = label;
-        if (book) ask.setAttribute("aria-label", "Ask about this result. " + label);
+        if (experiment) ask.setAttribute("aria-label", "Ask about this result. " + label);
       }
       if (project.caseStudy?.length) {
         ask.href = "#/ask";
-        ask.className = book ? "experiment-question" : "case-question";
+        ask.className = experiment ? "experiment-question" : "case-question";
         suggest();
         ask.addEventListener("click", event => {
           if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -553,7 +551,7 @@ async function renderProjects() {
             askIntro.prepend(cover);
           }
           returnLink.href = permalink.hash;
-          returnLink.textContent = book ? "Back to experiment" : "Back to project";
+          returnLink.textContent = experiment ? "Back to experiment" : "Back to project";
           returnLink.setAttribute("aria-label", "Return to " + project.title);
           const occupied = sending || (input.value.trim() && input.value !== suggestedDraft);
           projectSuggestion.hidden = !occupied;
@@ -576,7 +574,7 @@ async function renderProjects() {
       if (project.file === "slice-discovery") mountSweep(detail, suggest);
       if (project.file === "yahtzee") mountYahtzeeHand(detail, suggest);
       if (project.file === "penguin-classification") mountPenguinStudy(detail, suggest);
-      if (book) detail.append(ask);
+      if (experiment) detail.append(ask);
       for (const part of project.caseStudy || []) {
         if (!part.heading || !part.text) continue;
         const section = document.createElement("section");
@@ -586,6 +584,7 @@ async function renderProjects() {
         const paragraph = document.createElement("p");
         paragraph.textContent = part.text;
         section.append(title, paragraph);
+        if (part.contacts) section.append(document.querySelector("#thesis-contacts").content.cloneNode(true));
         detail.append(section);
       }
       if (book) {
@@ -607,11 +606,21 @@ async function renderProjects() {
         });
         detail.append(example);
       }
-      if (!book && project.caseStudy?.length) detail.append(ask);
+      if (!experiment && project.caseStudy?.length) detail.append(ask);
       detail.append(permalink);
       article.append(detail);
     }
     for (const link of shelf.querySelectorAll("a")) link.hidden = !stories.getElementById(`project-${link.hash.split("/")[2]}`);
+    const entries = [...shelf.querySelectorAll("a:not([hidden])"), ...list.querySelectorAll(".project-entry > summary")];
+    entries.forEach((entry, index) => {
+      const number = document.createElement("span");
+      number.className = "project-number";
+      number.textContent = String(index + 1).padStart(2, "0");
+      if (entry.matches("a")) {
+        entry.querySelector("img").after(number);
+        entry.setAttribute("aria-label", `Project ${index + 1}. ${entry.getAttribute("aria-label")}`);
+      } else entry.prepend(number);
+    });
     shelf.hidden = !stories.childElementCount;
     document.querySelector("#project-stories").replaceChildren(stories);
     document.querySelector("#project-list").replaceChildren(list);

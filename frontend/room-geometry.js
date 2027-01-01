@@ -111,21 +111,22 @@ for (const side of [-1, 1]) {
       const y = (row + v) / 16;
       fabric.push([-3.34, 1.06 + 2.04 * y, 0.06 + side * (1.41 - 1.406 * t)]);
     }
-    triangle([fabric[0], fabric[1], fabric[2]], [1, 0, 0], ivory, 19, 15);
-    triangle([fabric[0], fabric[2], fabric[3]], [1, 0, 0], ivory, 19, 15);
+    triangle([fabric[0], fabric[1], fabric[2]], [1, 0, 0], ivory, 20, 15);
+    triangle([fabric[0], fabric[2], fabric[3]], [1, 0, 0], ivory, 20, 15);
   }
 }
 
-box([-2.25, 1.33, -2.32], [2.34, 2.66, 0.09], walnut, 1, 2);
-for (const x of [-3.42, -1.08]) box([x, 1.38, -2.14], [0.09, 2.76, 0.55], timber, 1, 2);
-for (const y of [0.16, 0.94, 1.72, 2.53]) box([-2.25, y, -2.12], [2.45, 0.085, 0.64], timber, 1, 2);
+box([-2.15, 1.33, -2.32], [2.54, 2.66, 0.09], walnut, 1, 2);
+for (const x of [-3.42, -0.88]) box([x, 1.38, -2.14], [0.09, 2.76, 0.55], timber, 1, 2);
+for (const y of [0.16, 0.94, 1.72, 2.53]) box([-2.15, y, -2.12], [2.65, 0.085, 0.64], timber, 1, 2);
 export const featuredBooks = [
-  { project: "voice-lesion-triage", cover: "voice-cover.svg", destination: 14, cloth: [180 / 255, 201 / 255, 187 / 255], x: -3.1275 },
-  { project: "slice-discovery", cover: "fairness-cover.svg?v=2", destination: 5, cloth: burgundy, x: -2.5425 },
-  { project: "penguin-classification", cover: "penguin-cover.svg", destination: 9, cloth: teal, x: -1.9575 },
-  { project: "yahtzee", cover: "yahtzee-cover.svg", destination: 10, cloth: [224 / 255, 198 / 255, 153 / 255], x: -1.3725 }
+  { project: "voice-lesion-triage", cover: "voice-cover.svg", destination: 14, cloth: [180 / 255, 201 / 255, 187 / 255] },
+  { project: "slice-discovery", cover: "fairness-cover.svg?v=2", destination: 5, cloth: burgundy },
+  { project: "penguin-classification", cover: "penguin-cover.svg", destination: 9, cloth: teal },
+  { project: "yahtzee", cover: "yahtzee-cover.svg", destination: 10, cloth: [224 / 255, 198 / 255, 153 / 255] },
+  { project: "fairness-in-federated-rag", cover: "routing-cover.svg", destination: 16, cloth: ivory }
 ];
-export const coverBounds = featuredBooks.map(({ x }) => [x, 2.8975, 0.52, 0.65]);
+export const coverBounds = featuredBooks.map((book, i) => [-3.17 + 0.51 * i, 2.86125, 0.462, 0.5775]);
 for (const [index, { cloth, destination }] of featuredBooks.entries()) {
   const [x, y, width, height] = coverBounds[index];
   box([x, y, -1.96], [width, height, 0.02], cloth, 2, destination);
@@ -135,7 +136,7 @@ for (const [index, { cloth, destination }] of featuredBooks.entries()) {
 }
 const bookColors = [ivory, teal, burgundy, [0.66, 0.52, 0.39], [0.73, 0.72, 0.62], ink];
 let bookEdge = -3.303;
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 13; i++) {
   const height = 0.412 + (i * 5 % 7) * 0.034;
   const width = 0.109 + (i * 3 % 5) * 0.025;
   const x = bookEdge + width / 2;

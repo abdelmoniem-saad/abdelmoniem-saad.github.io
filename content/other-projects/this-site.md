@@ -6,7 +6,7 @@ tier: primary
 
 # How this personal website was built
 
-The room is the interface. When someone asks a question, the laptop searches my project notes for evidence.
+The laptop searches one index of public notes. Our thesis studied federated RAG across separate providers. This site does not use the thesis router.
 
 ## 1. Start with evidence
 
@@ -34,9 +34,9 @@ Plain HTML, CSS, and JavaScript, with GitHub Pages and a Cloudflare Worker as th
 
 ## Limits and evaluation
 
-Only curated public notes go to Cloudflare. Workers AI Free shares a daily allowance of 10,000 neurons across indexing and answers. Requests stop when it runs out.
+Only public notes go to Cloudflare. When the daily free AI allowance runs out, Ask stops answering. The room, projects and photographs stay available. Indexing and answers share 10,000 neurons per day.
 
-The retrieval check uses 30 authored English questions. It counts how often the expected note ranks in the top one, three or four.
+The retrieval check uses 34 English questions. It counts how often the expected note ranks first, in the top three or in the top four.
 
 On November 17, 2026 a simulated reader supplied eight questions. In the live test the relevant note ranked first six times and second once. Ask acknowledged an undocumented personal detail. The penguin reply used the second note correctly, but a Yahtzee follow-up blurred variation across strategy averages with variation in scores.
 

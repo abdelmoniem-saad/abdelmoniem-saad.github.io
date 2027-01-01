@@ -7,8 +7,8 @@
   <meta name="description" content="Abdelmoniem Saad's projects, research, and an AI question interface, explored through a personal room.">
   <title>Abdelmoniem Saad</title>
   <link rel="icon" href="monogram.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=42">
-  <script src="app.js?v=38" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=45">
+  <script src="app.js?v=41" type="module"></script>
 </head>
 <body data-focus="room">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
         <a class="room-object book-hotspot fairness-book" href="#/projects/slice-discovery" aria-label="Finding intersectional unfairness"><span class="book-tooltip">How can overall error fall while one group's error rises?</span></a>
         <a class="room-object book-hotspot penguin-book" href="#/projects/penguin-classification" aria-label="A perfect training score, penguin classification"><span class="book-tooltip">Which model would you trust with a new penguin?</span></a>
         <a class="room-object book-hotspot yahtzee-book" href="#/projects/yahtzee" aria-label="900,000 games of Yahtzee"><span class="book-tooltip">Which dice would you keep?</span></a>
+        <a class="room-object book-hotspot routing-book" href="#/projects/fairness-in-federated-rag" aria-label="Fairness in federated RAG, senior thesis"><span class="book-tooltip">What happens to the source that keeps coming fifth?</span></a>
         <a class="room-object object-gallery" href="#/exchange" aria-label="Open gallery wall"><span class="object-number" aria-hidden="true">03<span class="object-plus">+</span></span><span class="object-label">The gallery<span>Lake Como &amp; Prague</span></span></a>
         <a class="room-object object-album" href="#/exchange/album" aria-label="Open photo album"><span class="object-number" aria-hidden="true">04<span class="object-plus">+</span></span><span class="object-label">Photo album<span>Turn the pages</span></span></a>
         <button type="button" class="room-switch wall-clock" aria-label="Change the time of day"><span>Change the time of day</span></button>
@@ -165,7 +166,7 @@
       <div id="project-overview">
         <p class="eyebrow">02 / The project shelf</p>
         <h1 tabindex="-1">Projects &amp; research</h1>
-        <div class="study-shelf" role="group" aria-label="Interactive studies" hidden>
+        <div class="study-shelf" role="group" aria-label="Featured projects" hidden>
           <a href="#/projects/voice-lesion-triage" aria-label="Compare thresholds in the voice-based lesion triage study">
             <img src="voice-cover.svg" alt="Voice-based lesion triage" width="240" height="300" loading="lazy">
             <span>Compare cutoffs</span>
@@ -182,10 +183,37 @@
             <img src="yahtzee-cover.svg" alt="900,000 games of Yahtzee" width="240" height="300" loading="lazy">
             <span>Play a hand</span>
           </a>
+          <a href="#/projects/fairness-in-federated-rag" aria-label="Read the findings from Fairness in federated RAG">
+            <img src="routing-cover.svg" alt="Fairness in federated RAG" width="240" height="300" loading="lazy">
+            <span>Read the findings</span>
+          </a>
         </div>
         <div id="project-list"></div>
       </div>
       <div id="project-stories"></div>
+      <template id="thesis-contacts">
+        <figure class="thesis-contacts">
+          <figcaption>Where the searches went</figcaption>
+          <table>
+            <caption>Two of the 16 collections. Each method made 948 searches.</caption>
+            <thead>
+              <tr><th scope="col">Collection</th><th scope="col">Relevance only</th><th scope="col">With deficit</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">DBpedia</th>
+                <td>13<svg aria-hidden="true" viewBox="0 0 180 1" preserveAspectRatio="none"><rect width="13" height="1"/></svg></td>
+                <td>58<svg aria-hidden="true" viewBox="0 0 180 1" preserveAspectRatio="none"><rect width="58" height="1"/></svg></td>
+              </tr>
+              <tr>
+                <th scope="row">MS MARCO</th>
+                <td>167<svg aria-hidden="true" viewBox="0 0 180 1" preserveAspectRatio="none"><rect width="167" height="1"/></svg></td>
+                <td>109<svg aria-hidden="true" viewBox="0 0 180 1" preserveAspectRatio="none"><rect width="109" height="1"/></svg></td>
+              </tr>
+            </tbody>
+          </table>
+        </figure>
+      </template>
       <template id="voice-study">
         <section class="voice-study">
           <p class="demo-eyebrow">Saved results / 252 sessions</p>

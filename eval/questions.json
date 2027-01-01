@@ -28,5 +28,9 @@
   {"question": "Did BGGN still improve in the five-seed bias strength sweep?", "expected_file": "resume-projects/slice-discovery.md"},
   {"question": "Did combining brain and body signals help predict working memory load in Tuned In?", "expected_file": "other-projects/tuned-in.md"},
   {"question": "Could the music experiment separate the effect of the soundtrack from practice or fatigue?", "expected_file": "other-projects/tuned-in.md"},
-  {"question": "Why does the Egyptian family courts paper distinguish a maintenance award from receiving payment?", "expected_file": "other-projects/spousal-maintenance.md"}
+  {"question": "Why does the Egyptian family courts paper distinguish a maintenance award from receiving payment?", "expected_file": "other-projects/spousal-maintenance.md"},
+  {"question": "What is Abdelmoniem's senior thesis about?", "expected_file": "other-projects/fairness-in-federated-rag.md"},
+  {"question": "How could a collection that keeps coming fifth get a search in the next round?", "expected_file": "other-projects/fairness-in-federated-rag.md"},
+  {"question": "Was DBpedia still the provider with the lowest recall after reranking?", "expected_file": "other-projects/fairness-in-federated-rag.md"},
+  {"question": "Did giving more sources a chance make the citations in the answers more reliable?", "expected_file": "other-projects/fairness-in-federated-rag.md"}
 ]
